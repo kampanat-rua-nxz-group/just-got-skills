@@ -108,6 +108,7 @@ One fenced `diff` block per snippet, with a permalink above it to the head commi
 - List a modified test only when the behavior it checks changes, not when only its setup, data or helpers change.
 - Read the full body at the head commit before listing a test. Its listed name must say what its assertions check. When the code name says something no assertion checks, write a name from the assertions, add `(code name: "<name>")`, and report it to the user.
 - Parameterized tests (`test.each`, a `for` loop over cases, a template-literal name such as `` `flow for ${network}` ``): list each case's name with its values filled in, indented under the test.
+- When the PR adds more tests than the budget allows, list the added tests whose name states a rule the code does not show, and say how many you listed: `Listed 15 of 97 added tests.` The count of added tests comes from `test-changes.tsv`, which includes `it.each` and `test.each` tests.
 - Tests of one `test.describe` block: indent them under a `- <describe name in words>` line; leave the block name out of each test name.
 - Write names in words: drop a `Test` prefix, split camel case, write out abbreviations. A name already in words stays as it is.
 - Pass, fail or skip claims come from markers in the code (`test.skip`, `test.fixme`, `test.fail`), never from guessing.

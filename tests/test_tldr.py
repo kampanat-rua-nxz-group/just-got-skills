@@ -86,6 +86,48 @@ class ListTestChangesTest(unittest.TestCase):
             )
         self.assertIn("removed\ttests/orders.spec.ts\t11\trejects an empty cart", result.stdout)
 
+    def test_lists_each_tests_named_on_the_same_line(self):
+        rows = self.module.test_changes(EACH_DIFF)
+        self.assertIn(("added", "tests/sum.test.ts", 1, "adds %i"), rows)
+        self.assertIn(("added", "tests/sum.test.ts", 2, "concurrent sums %i"), rows)
+        self.assertIn(("added", "tests/sum.test.ts", 3, "table sums $a"), rows)
+
+    def test_lists_each_tests_named_after_a_multi_line_table(self):
+        rows = self.module.test_changes(EACH_DIFF)
+        self.assertIn(("added", "tests/sum.test.ts", 4, "sums %i and %i"), rows)
+        self.assertIn(("removed", "tests/sum.test.ts", 1, "old sum %i"), rows)
+
+    def test_keeps_escaped_quotes_in_names(self):
+        names = {row[3] for row in self.module.test_changes(EACH_DIFF)}
+        self.assertIn("shows the user's key", names)
+        self.assertIn('shows the "outgoing" key', names)
+
+    def test_describe_each_is_not_a_test(self):
+        names = {row[3] for row in self.module.test_changes(EACH_DIFF)}
+        self.assertNotIn("group %s", names)
+
+
+EACH_DIFF = """diff --git a/tests/sum.test.ts b/tests/sum.test.ts
+--- a/tests/sum.test.ts
++++ b/tests/sum.test.ts
+@@ -1,3 +1,14 @@
+-it.each([
+-  [1, 2],
+-])("old sum %i", (a, b) => {})
++it.each([1, 2])('adds %i', (n) => {})
++test.concurrent.each([[1, 2]])("concurrent sums %i", async () => {})
++test.each`a | b`("table sums $a", ({ a }) => {})
++it.each([
++  [1, 2],
++  [3, 4],
++])("sums %i and %i", (a, b) => {
++  expect(a + b).toBeGreaterThan(0)
++})
++it('shows the user\\'s key', () => {})
++it("shows the \\"outgoing\\" key", () => {})
++describe.each([1])("group %s", () => {})
+"""
+
 
 GOOD_NOTE = """---
 type: summary

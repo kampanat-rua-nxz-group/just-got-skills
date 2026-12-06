@@ -242,7 +242,8 @@ class UsecaseMapContractTest(unittest.TestCase):
     DESCRIPTION = (
         "Use when the user asks for a QA use-case map, test-case mind map, "
         "scenario coverage, or validation and business-flow coverage for a "
-        "feature, user story, or API specification."
+        "feature, user story, API specification, or UI journey, and before "
+        "writing any map into a mind-map tool."
     )
     BRANCHES = (
         "### 1. Validation Cases",

@@ -1,6 +1,6 @@
 ---
-name: mindmap
-description: Use when the user asks for a QA use-case map, test-case mind map, scenario coverage, or validation and business-flow coverage for a feature, user story, or API specification.
+name: "mindmap"
+description: Use when the user asks for a QA use-case map, test-case mind map, scenario coverage, or validation and business-flow coverage for a feature, user story, API specification, or UI journey, and before writing any map into a mind-map tool.
 argument-hint: "[feature description, user story, or spec]"
 ---
 
@@ -26,6 +26,8 @@ Outline = source of truth. Treat `.xmind` as a disposable rendering. Before rege
 ## Taxonomy (five branches, fixed order)
 
 Use the API or feature group as the root and `##` for each branch.
+
+For a UI journey (screens, not endpoints), or any map written into qack-mind, read the [UI journey variant](REFERENCE.md#ui-journey-variant) before building the map. It replaces the Method, Path, Headers and gate-order specifics below and keeps the rest.
 
 ### 1. Validation Cases
 
@@ -161,14 +163,13 @@ Place this branch last. List every:
 
 ## Expected results are children of sample input/data tests
 
-Write each expected assertion from the design doc as a separate leaf under its sample input/data test:
+Write each expected assertion from the design doc as a leaf under its sample input/data test. The HTTP status is its own leaf. An error response is one assertion, so its error code, error type and message go on one leaf, one part per line, joined by `<br>` (leave out a part the design does not give). Every other assertion (side effect, field, header) is one leaf each:
 
 ```markdown
 - amount < minimum required
   - Sample data test: amount below documented minimum
     - HTTP Status 400
-    - error code LB_API_AMT_001
-    - message "amount below minimum"
+    - error code LB_API_AMT_001<br>error type validation<br>message "amount below minimum"
 - amount within allowed range
   - Sample data test: valid amount and sufficient balance
     - HTTP Status 200
@@ -195,5 +196,5 @@ For format examples, read the [annotated example](REFERENCE.md#full-annotated-ex
 
 - `#` root (one only), `##` branches, `-` bullets with 2-space indent
 - `**text**` → highlight a scenario condition in Markdown; XMind titles remain plain text. `[P1]`–`[P3]` → priority (optional); `@label` → label
-- `<br>` inside title → line break (prefer separate siblings)
+- `<br>` inside title → line break. Use it for the combined error leaf; otherwise prefer separate siblings
 - `[pos]`/`[neg]` prefix for positive/negative variants nested under their scenario

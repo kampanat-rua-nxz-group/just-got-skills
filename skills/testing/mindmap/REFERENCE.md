@@ -11,7 +11,49 @@ Use these default contracts for method and path validation unless the user or su
 | Method not allowed | 405 | `{"error":{"code":"invalid_method","message":"Method not allowed"}}` |
 | Path not found | 404 | `{"error":{"code":"invalid_path","message":"Path not found"}}` |
 
-Capture the status, code and message as leaves beneath each sample input, as in the example below. Cite this default under Open Questions / Notes when a feature document does not repeat it; the two cases are defined defaults, not `TBD` forks.
+Capture the status as one leaf and the code and message together as one leaf (joined by `<br>`) beneath each sample input, as in the example below. Cite this default under Open Questions / Notes when a feature document does not repeat it; the two cases are defined defaults, not `TBD` forks.
+
+## UI journey variant
+
+Use when the map covers screens and flows instead of endpoints, or when it is written into qack-mind through `create_map`. Do not copy the shape of a prose journey note (step, then a Flow list, then a Cases list). That gives long sibling lists and one tall column. Keep the five branches, the nesting rule and the expected-result rule from SKILL.md. Change these parts.
+
+- **Validation Cases** group by screen, then field, then case. Under each case put a `Sample input:` child with the value typed or chosen, and the expected result under it. There are no Method, Path/Endpoint or Headers branches. Add a branch for a request parameter only when the screen exposes one.
+- **Journeys** split by phase (for example Sign up, Onboarding, First payment). Number the pieces, end each on a pointer to the next, and keep each piece a chain, as SKILL.md describes.
+- **Business Scenarios** group per screen feature (a drawer, a list, a settings section), one decision tree each. Gate order stays, but gates that do not apply to a screen (service reachable, dependencies) are recorded as skipped, with the reason, under Open Questions / Notes.
+- **Expected results** follow the same leaf rule. When the screen shows an error that comes from an API response, put its code, type and message on one leaf, and the visible behavior on its own leaf.
+
+```markdown
+# Merchant Portal
+
+## Validation Cases
+- Onboarding > Business details
+  - Contact email
+    - Invalid format
+      - Sample input: contact email "name@"
+        - HTTP Status 400
+        - error code INVALID_EMAIL<br>error type validation<br>message "Enter a valid email"
+        - inline error shown under the field and Next stays disabled
+
+## Journeys
+- Journey: Onboarding (1 of 2) — Business details
+  - Details submitted?
+    - Validation failed
+      - Stay on Business details with errors shown
+    - Details accepted
+      - Documents screen opens
+        - Starts the next phase → continues in Journey 2 (Documents)
+
+## Business Scenarios
+- Settings > API keys section
+  - Key list loads?
+    - List fails to load
+      - Sample data test: list request fails
+        - error banner with a retry action
+    - List loads
+      - Key created
+        - Sample data test: create a key with a valid name
+          - new key appears in the list
+```
 
 ## Full Annotated Example
 
@@ -26,15 +68,13 @@ The contracts below are illustrative. This example’s `GET /ethereum/transfers`
     - invalid method
       - Sample input: DELETE /ethereum/build-transfer
         - HTTP Status 405
-        - error code invalid_method
-        - message "Method not allowed"
+        - error code invalid_method<br>message "Method not allowed"
         - error contains only code and message (no type or field)
   - Path/Endpoint
     - invalid path
       - Sample input: POST /ethereum/build-transfer-unknown
         - HTTP Status 404
-        - error code invalid_path
-        - message "Path not found"
+        - error code invalid_path<br>message "Path not found"
         - error contains only code and message (no type or field)
   - Headers
     - content-type
@@ -131,8 +171,7 @@ The contracts below are illustrative. This example’s `GET /ethereum/transfers`
         - amount < minimum required
           - Sample data test: amount below documented minimum
             - HTTP Status 400
-            - error code LB_API_AMT_001
-            - message "amount below minimum"
+            - error code LB_API_AMT_001<br>message "amount below minimum"
         - amount > maximum required
           - Sample data test: amount above documented maximum
             - HTTP Status 400

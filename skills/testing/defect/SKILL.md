@@ -21,7 +21,7 @@ Reproduce the failure yourself before drafting:
 
 1. Run the failing test and capture the actual error or stack verbatim.
 2. Record whether it is deterministic or intermittent; include the observed rate in Frequency.
-3. Localize the failure to product code or test code.
+3. Localize the failure to product code or test code. Before calling it a product defect, find the endpoint's API contract (the API spec entry for that endpoint) and quote the line that defines the expected behavior. A design or storage document says what is stored, not what the endpoint returns, and a default or filter in the contract can hide valid rows on purpose.
 
 Continue only with a confirmed product defect. Flaky / selector / test-data / stale-assertion failures are test fixes — say so and stop. Use [Automation-sourced Bugs](REFERENCE.md#automation-sourced-bugs--triage-before-filing) for the triage table and confirmation criteria.
 
@@ -43,7 +43,7 @@ Continue only with a confirmed product defect. Flaky / selector / test-data / st
 
 4. **Steps to Reproduce** — numbered steps that anyone can follow with zero prior context.
 
-5. **Expected Result** — state the expected behavior and relevant field names or endpoints.
+5. **Expected Result** — state the expected behavior and relevant field names or endpoints. For an API behavior, cite the endpoint contract it comes from, not a design or storage document.
 
 6. **Actual Result** — include exact errors, observed API calls, and silent failures.
 

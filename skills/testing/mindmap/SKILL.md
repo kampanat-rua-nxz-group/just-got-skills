@@ -23,7 +23,7 @@ Turn feature requirements into a QA use-case mind map: the agent writes a Markdo
 
 Outline = source of truth. Treat `.xmind` as a disposable rendering. Before regenerating, copy any direct `.xmind` edits back into the outline.
 
-## Taxonomy (five branches, fixed order)
+## Taxonomy (four branches, fixed order)
 
 Use the API or feature group as the root and `##` for each branch.
 
@@ -62,6 +62,17 @@ Build one decision tree per endpoint. At each gate, label the passing branch wit
 6. **Resource/state** (balance, existence, idempotency) → fail per check
 
 After the last applicable gate, add the success sample data test beneath the final passing condition and nest the successful HTTP status and response assertions beneath that sample.
+
+**Security and edge cases sit in the tree.** Add each one as a failure sibling at the gate where the service meets it, tagged `@security` or `@edge`, so it reads in sequence with the business flow:
+
+- Rate limit exceeded → at the gate after `Authenticated`
+- Injection, unicode, null bytes, oversized payload that passes schema validation → at the business-rules gate that reads the field
+- Concurrency and races, duplicate or replayed requests → at the resource/state gate (idempotency)
+- Timeout ambiguity → at the dependency gate, or under the success branch when the call commits before the timeout
+- Boundary timing (expiry, cut-off) → at the business-rules gate that owns the time limit
+- Information leakage → an expected-result leaf under each failure sample (`error hides stack trace and internal IDs`)
+
+A case that spans several endpoints goes into the Journey tree at the step where it happens.
 
 **Nest the chain; never list the gates flat.** Each gate is a node whose children are its failure conditions plus exactly one passing branch. The next gate sits inside that passing branch, so the success path gets one level deeper per gate and reads top to bottom as a story. A gate's passing branch is always a node of its own. A `→ continue` or `continue` leaf is not a passing branch, and a row of gate siblings at one indent level is the flat shape this section forbids, however it is labelled.
 
@@ -141,18 +152,11 @@ Right, split and chained. Each outcome carries what happens next:
 
 When a gate offers alternatives of one decision, list them as siblings. When one step leads to another, nest.
 
-### 3. Cross-cutting (Security & Edge)
-
-Cover concerns outside the decision path or spanning multiple points. Keep authentication and authorization in gates 3–4, and infrastructure failures in gates 1–2.
-
-- **Security** — injection, oversized payload, info leakage, rate limiting
-- **Edge Cases** — concurrency/races, timeout ambiguity, unicode, null bytes, boundary timing
-
-### 4. Open Questions / Notes
+### 3. Open Questions / Notes
 
 Use a visible `## Open Questions / Notes` parent with ordinary bullet children for unresolved questions, source/spec references, assumptions, skipped-gate reasons, and `Prep:`/`Steps:`. Group entries by endpoint and name the affected parameter or scenario so readers can locate it without per-node note references. Keep sample inputs and expected results in their cases. Do not attach blockquote notes (`>`) or note-reference markers to individual nodes.
 
-### 5. Coverage Gaps
+### 4. Coverage Gaps
 
 Place this branch last. List every:
 

@@ -15,7 +15,7 @@ Capture the status as one leaf and the code and message together as one leaf (jo
 
 ## UI journey variant
 
-Use when the map covers screens and flows instead of endpoints, or when it is written into qack-mind through `create_map`. Do not copy the shape of a prose journey note (step, then a Flow list, then a Cases list). That gives long sibling lists and one tall column. Keep the five branches, the nesting rule and the expected-result rule from SKILL.md. Change these parts.
+Use when the map covers screens and flows instead of endpoints, or when it is written into qack-mind through `create_map`. Do not copy the shape of a prose journey note (step, then a Flow list, then a Cases list). That gives long sibling lists and one tall column. Keep the four branches, the nesting rule and the expected-result rule from SKILL.md. Change these parts.
 
 - **Validation Cases** group by screen, then field, then case. Under each case put a `Sample input:` child with the value typed or chosen, and the expected result under it. There are no Method, Path/Endpoint or Headers branches. Add a branch for a request parameter only when the screen exposes one.
 - **Journeys** split by phase (for example Sign up, Onboarding, First payment). Number the pieces, end each on a pointer to the next, and keep each piece a chain, as SKILL.md describes.
@@ -172,28 +172,27 @@ The contracts below are illustrative. This example’s `GET /ethereum/transfers`
           - Sample data test: amount below documented minimum
             - HTTP Status 400
             - error code LB_API_AMT_001<br>message "amount below minimum"
+            - error hides stack trace and internal IDs
         - amount > maximum required
           - Sample data test: amount above documented maximum
             - HTTP Status 400
             - error code LB_API_AMT_002
+        - SQL/command injection in address field @security
+          - Sample data test: from_address carries a SQL or shell payload that passes the hex format check
+            - HTTP Status 400
+            - no query or command runs with the payload
         - Amount within allowed range
           - **Insufficient balance**
             - Sample data test: balance below requested amount
               - HTTP Status 422
               - error code LB_API_BAL_001
+          - Concurrent identical broadcasts @edge
+            - Sample data test: submit two simultaneous identical broadcasts
+              - exactly one on-chain transaction
           - Balance sufficient
             - Sample data test: sufficient balance for transfer
               - HTTP Status 200
               - calldata decodes to requested transfer args
-
-## Cross-cutting (Security & Edge)
-- Security
-  - **SQL/command injection in address field** @security
-  - Oversized payload @security
-- Edge Cases
-  - **Concurrent broadcast race**
-    - Sample data test: submit two simultaneous identical broadcasts
-      - exactly one on-chain transaction
 
 ## Open Questions / Notes
 - POST /ethereum/build-transfer
@@ -204,13 +203,13 @@ The contracts below are illustrative. This example’s `GET /ethereum/transfers`
   - Skipped gate: authorization — no per-service roles on this endpoint
   - Ethereum RPC down / timeout
     - Prep: toxiproxy between service and node for fault injection
+  - Concurrent identical broadcasts
+    - Prep: submit two simultaneous identical broadcasts
   - Success
     - Steps: POST valid body, decode calldata, assert arguments match request
 - GET /ethereum/transfers
   - status case sensitivity: are PENDING and Confirmed accepted or rejected?
   - Scope: query-validation excerpt; business decision tree still needs mapping
-- Concurrent broadcast race
-  - Prep: submit two simultaneous identical broadcasts
 
 ## Coverage Gaps
 - @TBD forks

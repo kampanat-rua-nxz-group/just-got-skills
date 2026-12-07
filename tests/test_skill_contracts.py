@@ -248,9 +248,8 @@ class UsecaseMapContractTest(unittest.TestCase):
     BRANCHES = (
         "### 1. Validation Cases",
         "### 2. Business Scenarios (gated decision tree)",
-        "### 3. Cross-cutting (Security & Edge)",
-        "### 4. Open Questions / Notes",
-        "### 5. Coverage Gaps",
+        "### 3. Open Questions / Notes",
+        "### 4. Coverage Gaps",
     )
     GATES = (
         "Service reachable?",
@@ -310,6 +309,17 @@ class UsecaseMapContractTest(unittest.TestCase):
         self.assertIn("- Balance sufficient\n            - Sample data test:", reference)
         self.assertIn("- Sample input: DELETE /ethereum/build-transfer\n        - HTTP Status 405", reference)
         self.assertIn("- Sample data test: sufficient balance for transfer\n              - HTTP Status 200", reference)
+
+    def test_security_and_edge_cases_sit_inside_business_scenarios(self):
+        entrypoint = body(USECASE_MAP)
+        reference = (ROOT / "skills/testing/mindmap/REFERENCE.md").read_text(encoding="utf-8")
+        self.assertNotIn("Cross-cutting", entrypoint)
+        self.assertNotIn("Cross-cutting", reference)
+        self.assertIn("**Security and edge cases sit in the tree.**", entrypoint)
+        business = reference.split("## Full Annotated Example")[1]
+        business = business.split("## Business Scenarios")[1].split("## Open Questions / Notes")[0]
+        self.assertIn("injection in address field @security", business)
+        self.assertIn("Concurrent identical broadcasts @edge", business)
 
     def test_outline_highlights_scenario_conditions_with_markdown_bold(self):
         entrypoint = body(USECASE_MAP)

@@ -7,6 +7,8 @@ description: Use when deriving or reviewing QA scenarios from product designs, A
 
 Turn supplied product and technical documents into evidence-traceable QA scenarios. Use independent analysis to broaden coverage and structured debate to resolve a specific uncertainty. The source documents remain authoritative; model agreement is not proof.
 
+When the scenarios become test cases, for a test-management tool, a mind map or automation, follow [test-design.md](test-design.md). It adds a source-date check, a dedupe against existing cases, and the handoff.
+
 ## Workflow
 
 1. **Resolve the evidence.** Identify the provided design, API spec, sequence diagrams, acceptance criteria, and related references. Read the relevant project instructions and existing QA conventions. Search only as needed to resolve references. Record document names, versions or dates when available.

@@ -472,6 +472,44 @@ class CopigotContractTest(unittest.TestCase):
         ))
 
 
+class ScenarioTestDesignContractTest(unittest.TestCase):
+    SKILL = ROOT / "skills/testing/scenario/SKILL.md"
+    PLAYBOOK = ROOT / "skills/testing/scenario/test-design.md"
+
+    def test_entrypoint_points_test_case_work_at_the_playbook(self):
+        entrypoint = body(self.SKILL)
+        self.assertIn("](test-design.md)", entrypoint)
+        self.assertIn("become test cases", entrypoint)
+
+    def test_playbook_pins_source_dates_before_reading(self):
+        text = self.PLAYBOOK.read_text(encoding="utf-8")
+        assert_contains_all(text, (
+            "Pin the sources.", "last-updated date",
+            "newer than the local copy",
+        ))
+
+    def test_playbook_dedupes_against_existing_coverage(self):
+        text = self.PLAYBOOK.read_text(encoding="utf-8")
+        assert_contains_all(text, (
+            "Read the existing coverage.",
+            "Dedupe against step 2.", "name that case", "equivalence class",
+        ))
+        steps = [text.index(step) for step in (
+            "Pin the sources.", "Read the existing coverage.",
+            "Dedupe against step 2.",
+        )]
+        self.assertEqual(steps, sorted(steps))
+
+    def test_playbook_keeps_skips_visible_and_reports_dropped_duplicates(self):
+        text = self.PLAYBOOK.read_text(encoding="utf-8")
+        self.assertIn("`skip: <reason>`", text)
+        reply = text.split("**Reply:**", 1)[1]
+        assert_contains_all(reply, (
+            "dropped as duplicates with the existing case ID",
+            "every `skip:` line",
+        ))
+
+
 class AutomateContractTest(unittest.TestCase):
     FOLDER = ROOT / "skills/testing/automate"
     SKILL = FOLDER / "SKILL.md"

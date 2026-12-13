@@ -37,7 +37,10 @@ Each finding must include the relevant checklist number. Where an item names a s
 ### 1. Layout & structure
 - Test files (`*.spec.ts`) live under the repo's spec folder, grouped by domain/feature, and the domain matches an existing folder in the repo.
 - Business logic / HTTP / DB access lives in a services layer, types in a models layer, helpers in a utils layer. Test files call into these layers, not inline the logic.
-- File size ≤ 300 lines. Flag larger files with concrete split suggestions ("split by endpoint group", "extract assertions helper", etc.).
+- File size: about 300 lines or fewer is a recommendation, not a rule. A longer file is fine when it stays one cohesive feature. Mention it only as a NIT, and only when a clear split exists ("split by endpoint group", "extract assertions helper", etc.).
+- **Shared code in a feature folder** — a helper used by 2 or more features that sits in one feature's folder (e.g. a shared request builder under `settings/` that other domains import). Search its imports. Suggest moving it to the `shared/` folder of the lowest folder that holds all of its users, and naming it for its job. MEDIUM.
+- **Folder with 10 or more endpoints** — count the service files or endpoint folders in the target's folder. At 10 or more, suggest subfolders by business area (usually the next part of the URL or the thing the endpoint changes), with the same grouping in specs, services and fixtures. Place each helper by where it is imported. Suggest the move in its own change, not inside a feature change. LOW.
+- **Rule docs that no longer match the code** — when the repo has agent or contributor rules (`AGENTS.md`, `.agents/rules/`, `.github/instructions/`, `CONTRIBUTING.md`), check that the commands they name exist in `package.json` and that their code examples match the pattern the target's sibling files use. MEDIUM, because new code and AI agents copy the doc.
 
 ### 2. Tagging & test-management
 - If the repo uses tags, every `test(...)` title carries one priority tag (e.g. `@smoke`, `@regression`, `@critical`, `@high`, `@low`) AND one domain/area tag, following the repo's tag scheme.
@@ -78,13 +81,20 @@ Each finding must include the relevant checklist number. Where an item names a s
 ### 8. Function complexity & readability
 Each function should do **one clear thing** that a teammate can understand from its name and signature without reading the body. Smells:
 
-- **Length** — roughly more than 40–50 lines, especially with multiple sections doing different things. Suggest extracting helpers named after each section's intent.
+- **Length** — roughly more than 40–50 lines, especially with multiple sections doing different things. In a service or util, suggest extracting helpers named after each section's intent. In a spec, suggest splitting into `test.step` blocks (see Hard-to-read specs).
 - **Deep nesting** — more than 2–3 levels of `if` / `for` / `try`. Suggest early returns / guard clauses, or extracting the inner block.
 - **Too many parameters** — more than ~4 positional args, or several behavior-changing boolean flags. Suggest an options object, splitting the function, or separating the variant paths.
 - **Mixed abstraction levels** — high-level orchestration next to low-level details (e.g. building an HTTP request inline next to business assertions). Suggest extracting the low-level part into the services / utils layer.
 - **Magic numbers / strings** — `if (status === 401)`, `setTimeout(fn, 3000)` etc. without a named constant or shared lookup. Suggest naming the value or pulling it from a shared constants module / config.
 - **Unclear naming** — `data`, `result`, `tmp`, `doStuff()`, `process()`. Suggest intent-revealing names tied to the test step they support.
 - **Doing more than one thing** — a name using "and", or a body with a clear seam (setup + call + verify in one helper). Suggest splitting along the seam.
+- **Hard-to-read specs** — another QA should read each test top to bottom and see every step. Flag:
+  - a function in a spec file (a callback passed straight into a call is fine);
+  - a wrapper whose body is one call or one `test.step`;
+  - one test that loops over many cases. Suggest one `test` per case: list the cases as data and call `test(...)` inside the loop, so each case has its own name in the report;
+  - a request body or header builder in the spec. Suggest a `build...` method in the service.
+
+  The fix is to write the step inside each test. Repeated short steps are fine; leave them repeated. Where the repo's own rules allow local spec helpers, follow the repo.
 
 **Reader test:** would a teammate seeing this function for the first time understand *what it does* and *why* without scrolling, mental-modeling, or asking? The numbers are guides — flag readability problems even in short functions; don't flag long functions that are genuinely linear and easy to follow.
 
@@ -106,9 +116,9 @@ Checks whether the config runs multiple workers or `fullyParallel: true` — if 
 |---|---|
 | **CRITICAL** | Test will give a false pass/fail; security or secret leak; broken isolation that contaminates other tests |
 | **HIGH** | Missing test-management wiring, missing schema validation, no negative-path coverage, hardcoded endpoints / secrets |
-| **MEDIUM** | Wrong folder/layer, file > 300 lines, weak assertion, duplicated logic that belongs in the services layer |
+| **MEDIUM** | Wrong folder/layer, weak assertion, duplicated logic that belongs in the services layer |
 | **LOW** | Missing tag, missing import from the shared package, formatting issues the linter would catch |
-| **NIT** | Naming, comment wording, minor readability |
+| **NIT** | Naming, comment wording, minor readability, a file well over 300 lines with a clear split |
 
 ## Output format
 

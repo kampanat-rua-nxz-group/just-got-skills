@@ -376,6 +376,33 @@ class CopigotContractTest(unittest.TestCase):
                         f"| **{severity}** |", f"### {severity}",
                     ))
 
+    def test_layout_check_flags_misplaced_shared_code_and_long_folders(self):
+        for path in (self.CHECKLIST, self.REVIEWER):
+            with self.subTest(path=path):
+                contract = self.shared_contract(path)
+                section = contract.split("### 1.", 1)[1].split("### 2.", 1)[0]
+                assert_contains_all(section, (
+                    "**Shared code in a feature folder**",
+                    "the lowest folder that holds all of its users",
+                    "**Folder with 10 or more endpoints**",
+                    "subfolders by business area",
+                    "in its own change",
+                    "**Rule docs that no longer match the code**",
+                ))
+
+    def test_readability_check_flags_over_extraction_in_specs(self):
+        for path in (self.CHECKLIST, self.REVIEWER):
+            with self.subTest(path=path):
+                contract = self.shared_contract(path)
+                section = contract.split("### 8.", 1)[1].split("### 9.", 1)[0]
+                assert_contains_all(section, (
+                    "**Hard-to-read specs**",
+                    "read each test top to bottom",
+                    "a wrapper whose body is one call or one `test.step`",
+                    "one `test` per case",
+                    "a `build...` method in the service",
+                ))
+
     def test_description_is_trigger_focused(self):
         self.assertEqual(frontmatter(self.SKILL)["description"], (
             "Use when reviewing or auditing Playwright and TypeScript automation "

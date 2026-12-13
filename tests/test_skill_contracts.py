@@ -472,6 +472,64 @@ class CopigotContractTest(unittest.TestCase):
         ))
 
 
+class AutomateContractTest(unittest.TestCase):
+    FOLDER = ROOT / "skills/testing/automate"
+    SKILL = FOLDER / "SKILL.md"
+    PLAYBOOKS = ("api.md", "e2e.md", "flaky.md")
+
+    def playbook(self, name: str) -> str:
+        return (self.FOLDER / name).read_text(encoding="utf-8")
+
+    def test_description_is_trigger_focused(self):
+        description = frontmatter(self.SKILL)["description"]
+        self.assertTrue(description.startswith("Use when"))
+        assert_contains_all(description, ("Playwright", "flaky", "/automate"))
+
+    def test_router_links_every_playbook_and_keeps_skipped_steps_visible(self):
+        entrypoint = body(self.SKILL)
+        for name in self.PLAYBOOKS:
+            self.assertIn(f"]({name})", entrypoint)
+        assert_contains_all(entrypoint, (
+            "Copy every step of the playbook into the session's task list",
+            "`skip: <reason>`",
+            "## Start (every playbook)",
+            "## Finish (every playbook)",
+            "invoke `copigot`", "invoke `gcm`",
+            "A run that executed 0 tests is a failure.",
+            "`@observed`",
+        ))
+
+    def test_writing_playbooks_search_first_break_the_test_and_repeat_it(self):
+        for name in ("api.md", "e2e.md"):
+            with self.subTest(playbook=name):
+                text = self.playbook(name)
+                assert_contains_all(text, (
+                    "Search before you create.",
+                    "Break it.",
+                    "--repeat-each=5 --retries=0",
+                    "Run Start", "Run Finish",
+                ))
+                steps = [text.index(step) for step in (
+                    "Search before you create.", "Break it.", "--repeat-each=5",
+                )]
+                self.assertEqual(steps, sorted(steps))
+
+    def test_flaky_playbook_fixes_the_cause_not_the_timing(self):
+        text = self.playbook("flaky.md")
+        assert_contains_all(text, (
+            "A retry or a longer timeout is not a fix.",
+            "--repeat-each=20 --retries=0",
+            "invoke `defect`",
+            "Run Start", "Run Finish",
+        ))
+
+    def test_every_playbook_ends_with_a_reply_that_reports_skips(self):
+        for name in self.PLAYBOOKS:
+            with self.subTest(playbook=name):
+                reply = self.playbook(name).split("**Reply:**", 1)[1]
+                self.assertIn("every `skip:` line", reply)
+
+
 class ImpactContractTest(unittest.TestCase):
     SKILL = ROOT / "skills/testing/impact/SKILL.md"
 
@@ -532,6 +590,7 @@ class RepositoryContractTest(unittest.TestCase):
         "[impact](./skills/testing/impact/SKILL.md)",
         "[probe](./skills/testing/probe/SKILL.md)",
         "[questions](./skills/testing/questions/SKILL.md)",
+        "[automate](./skills/testing/automate/SKILL.md)",
     )
 
     def test_readme_documents_catalog_installation_and_validation(self):
@@ -543,6 +602,7 @@ class RepositoryContractTest(unittest.TestCase):
             "python3 -m unittest discover -s tests -v",
             "Private repo.",
             "cp agents/automation-qa-reviewer.md ~/.claude/agents/",
+            "ln -s ~/just-got-skills/skills/testing/automate",
             *README_PRIVATE_ACCESS_CONTRACT,
         ))
 

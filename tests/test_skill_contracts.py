@@ -13,8 +13,8 @@ USECASE_MAP = ROOT / "skills/testing/mindmap/SKILL.md"
 
 DRAFT_PR_CONTRACT = (
     "never run `git commit`, `git add`, `git push`, or `gh pr create`",
-    "## Summary",
-    "## Test plan",
+    "## Why",
+    "## Verification",
     "Base: <detected base>",
     "Head: <branch>",
     "Title",
@@ -168,6 +168,50 @@ class DevSkillContractTest(unittest.TestCase):
             self.assertNotIn("Summary + Test plan", description)
             self.assertNotIn("split-commit plan", description)
             self.assertNotIn("copy-paste text", description)
+
+
+class PrTemplateAndBaseCheckTest(unittest.TestCase):
+    HEADINGS = (
+        "## Why", "## What changed", "## Scope", "## QA focus",
+        "## Blast Radius", "## Verification", "## Links",
+    )
+
+    def test_skill_template_lists_core_and_qa_sections_in_order(self):
+        entrypoint = body(DRAFT_PR)
+        template = entrypoint.split("Skill-template example:", 1)[1]
+        positions = [template.index(heading) for heading in self.HEADINGS]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("## Summary", entrypoint)
+        self.assertNotIn("## Test plan", entrypoint)
+        assert_contains_all(entrypoint, (
+            "40 lines or fewer",
+            "`## Links` only when",
+            "`## Verification` items",
+        ))
+
+    def test_base_check_runs_before_the_template_is_chosen(self):
+        entrypoint = body(DRAFT_PR)
+        assert_contains_all(entrypoint, (
+            "**Check the branch against its base.**",
+            "git rev-list --left-right --count",
+            "git merge-tree --write-tree",
+            "Behind base:",
+        ))
+        self.assertLess(
+            entrypoint.index("git merge-tree --write-tree"),
+            entrypoint.index("**Choose the body template.**"),
+        )
+
+    def test_step_references_follow_the_new_numbering(self):
+        entrypoint = body(DRAFT_PR)
+        assert_contains_all(entrypoint, (
+            "placeholder in step 7",
+            "**skill template** (step 7)",
+            "template chosen in step 4",
+            "step-5 command",
+            "Show the draft only after step 8 is done.",
+            "the state step 8 left them in",
+        ))
 
 
 class JiraStoryTaskContractTest(unittest.TestCase):

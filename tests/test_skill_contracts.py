@@ -336,7 +336,7 @@ class CopigotContractTest(unittest.TestCase):
     REVIEWER = ROOT / "agents/automation-qa-reviewer.md"
     SHARED_START = "<!-- BEGIN SHARED REVIEW CONTRACT -->"
     SHARED_END = "<!-- END SHARED REVIEW CONTRACT -->"
-    CHECKS = tuple(f"### {number}." for number in range(1, 10))
+    CHECKS = tuple(f"### {number}." for number in range(1, 11))
     SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "NIT")
 
     def shared_contract(self, path: Path) -> str:
@@ -403,6 +403,35 @@ class CopigotContractTest(unittest.TestCase):
                     "a `build...` method in the service",
                 ))
 
+    def test_deletion_and_depth_check_flags_removable_code_and_hidden_contracts(self):
+        for path in (self.CHECKLIST, self.REVIEWER):
+            with self.subTest(path=path):
+                contract = self.shared_contract(path)
+                section = contract.split("### 10.", 1)[1].split("## Severity definitions", 1)[0]
+                assert_contains_all(section, (
+                    "**Deletion opportunity.**",
+                    "what to delete and what replaces it",
+                    "**Depth.**",
+                    "More than two layers, or a layer with one caller",
+                    "**File crossing 1000 lines.**",
+                    "**Mock without a reason.**",
+                    "hides the contract",
+                ))
+
+    def test_report_leads_with_act_on_and_ends_with_dismissed(self):
+        for path in (self.CHECKLIST, self.REVIEWER):
+            with self.subTest(path=path):
+                report = self.shared_contract(path).split("## Output format", 1)[1]
+                assert_contains_all(report, (
+                    "at most five", "### Act on", "### Dismissed",
+                    "one line of why",
+                ))
+                order = [report.index(heading) for heading in (
+                    "**Summary:**", "### Act on", "### CRITICAL",
+                    "### NIT", "### Dismissed",
+                )]
+                self.assertEqual(order, sorted(order))
+
     def test_description_is_trigger_focused(self):
         self.assertEqual(frontmatter(self.SKILL)["description"], (
             "Use when reviewing or auditing Playwright and TypeScript automation "
@@ -410,10 +439,12 @@ class CopigotContractTest(unittest.TestCase):
             "pre-PR checks and the /copigot trigger."
         ))
 
-    def test_entrypoint_retains_nine_areas_and_both_review_branches(self):
+    def test_entrypoint_retains_ten_areas_and_both_review_branches(self):
         entrypoint = body(self.SKILL)
+        self.assertNotIn("nine", entrypoint)
         assert_contains_all(entrypoint, (
-            "nine-area checklist", "dedicated reviewer", "inline fallback",
+            "ten-area checklist", "deletion and depth",
+            "dedicated reviewer", "inline fallback",
             "automation-qa-reviewer", "CHECKLIST.md", "read-only",
             "verbatim", "no findings", "Apply the HIGH/CRITICAL fixes?",
             "Review another file?", "Open a PR?",

@@ -6,7 +6,7 @@ argument-hint: "[file-or-folder path]"
 
 # copigot — Playwright automation review
 
-Review Playwright + TypeScript automation in read-only mode. Discover the repo's conventions, then apply the nine-area checklist: layout, tagging/test-management, schema validation, code quality, linting, naming, duplication, function complexity, and race-prone shared test data. Return severity-tagged findings with file:line citations and TypeScript fix snippets.
+Review Playwright + TypeScript automation in read-only mode. Discover the repo's conventions, then apply the ten-area checklist: layout, tagging/test-management, schema validation, code quality, linting, naming, duplication, function complexity, race-prone shared test data, and deletion and depth. Return severity-tagged findings with file:line citations and TypeScript fix snippets.
 
 This skill reviews existing automation code; generating test scaffolding, running tests, and checking CI output are outside its scope.
 
@@ -33,12 +33,13 @@ If the environment can invoke the dedicated reviewer `automation-qa-reviewer`, d
 ```
 Review <target> in this repo.
 
-Discover the repo's conventions first, then apply the full nine-area checklist. Return one
-markdown report with severity sections (CRITICAL / HIGH / MEDIUM / LOW / NIT).
+Discover the repo's conventions first, then apply the full ten-area checklist. Return one
+markdown report: an Act on list, severity sections (CRITICAL / HIGH / MEDIUM / LOW / NIT)
+and a Dismissed list.
 Include file:line citations and TypeScript fix snippets. Do not write or edit any files.
 ```
 
-If the dedicated reviewer is unavailable, run the inline fallback yourself in read-only mode. Read [CHECKLIST.md](CHECKLIST.md), bundled next to this skill, for discovery, all nine checklist areas, severity definitions, and the report format. Use available file-reading and file-search capabilities to inspect the repo's configuration and test layout, then apply the full contract.
+If the dedicated reviewer is unavailable, run the inline fallback yourself in read-only mode. Read [CHECKLIST.md](CHECKLIST.md), bundled next to this skill, for discovery, all ten checklist areas, severity definitions, and the report format. Use available file-reading and file-search capabilities to inspect the repo's configuration and test layout, then apply the full contract.
 
 In either branch, include the repo's QA rules (e.g. a `.qa-rules/` file or `CLAUDE.md` testing section) when present. Review the named target, include file:line citations for every finding and TypeScript fix snippets for CRITICAL/HIGH findings, and suppress empty severity sections.
 

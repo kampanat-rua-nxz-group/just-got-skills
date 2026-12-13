@@ -96,6 +96,12 @@ Checks whether the config runs multiple workers or `fullyParallel: true` — if 
 - Suggested fix: give each spec file (or each test that persists data) its own dedicated identifier/address/ID pulled from config, so no two concurrently-runnable tests target the same external record. Cross-file serialization (`test.describe.configure({ mode: "serial" })` is file-scoped only) is a fallback, not the first suggestion — it slows the whole suite down for one collision.
 - Severity: **CRITICAL** — this is "broken isolation that contaminates other tests" per the severity table, even though it manifests as intermittent rather than deterministic failure.
 
+### 10. Deletion and depth
+- **Deletion opportunity.** A helper, fixture, mock or branch the change adds that existing code already covers, or that a restructure would remove. Name what to delete and what replaces it, with the `file:line` of the replacement. MEDIUM.
+- **Depth.** Count the calls from a `test()` body down to the HTTP client or `page`. More than two layers, or a layer with one caller, is MEDIUM. Report the chain, such as `spec:line → service:line → client:line`.
+- **File crossing 1000 lines.** The diff moves a file from under 1000 lines on the base to over 1000. HIGH unless the file stays one cohesive feature; say which.
+- **Mock without a reason.** A mock or route stub of a service the test environment can reach. HIGH, because the test then hides the contract it should check.
+
 ## Severity definitions
 
 | Level | Use when |
@@ -110,10 +116,15 @@ Checks whether the config runs multiple workers or `fullyParallel: true` — if 
 
 Return exactly one markdown report with this structure. Omit any severity section that has no findings.
 
+Open with **Act on**: at most five findings to fix first, highest severity first, each one line that points to its full entry below. More than five candidates means the filter is loose; re-check each against its proof before you list it. End with **Dismissed**: every candidate finding you dropped, with one line of why (consistent with the repo, input validated upstream at `file:line`, preference only). Omit Dismissed when you dropped nothing.
+
 ````
 ## automation-qa-reviewer — review of <target>
 
 **Summary:** <one or two sentences: overall health + biggest concern>
+
+### Act on
+1. **<file>:<line>** — <SEVERITY> [checklist #N] <problem in one line>
 
 ### CRITICAL
 - **<file>:<line>** — [checklist #N] <problem>
@@ -134,6 +145,9 @@ Return exactly one markdown report with this structure. Omit any severity sectio
 
 ### NIT
 - ...
+
+### Dismissed
+- **<file>:<line>** — <candidate finding> — <why dropped>
 ````
 
 <!-- END SHARED REVIEW CONTRACT -->

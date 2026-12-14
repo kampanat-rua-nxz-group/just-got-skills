@@ -49,7 +49,7 @@ Output the PR details, not a `gh pr create` command. The user pastes each field 
 
 1. A details list, one line each: `Base: <detected base>`, `Head: <branch>`, `Draft: yes` (only when the user asked for a draft), `Assignee: me` (omit only if the user said not to), `Reviewers: <logins the user named, or none>`, `Behind base: <step 3 result>`. For a stacked PR, add `Stacked on: #<n>`.
 2. The title, alone in a fenced block with no language tag. Name the field on the line above the block ("Title").
-3. The body, alone in a fenced block with no language tag, after a line naming the field ("Description"). Make the fence longer than any backtick run inside the body (use four backticks when the body holds a code fence). The body follows the template chosen in step 3. Checklist items carry the state step 8 left them in.
+3. The body, alone in a fenced block with no language tag, after a line naming the field ("Description"). Make the fence longer than any backtick run inside the body (use four backticks when the body holds a code fence). The body follows the template chosen in step 4. Checklist items carry the state step 8 left them in.
 4. A verification note after the blocks: one line per unticked checklist item, starting `Not verified:` and naming the reason, and one line per failed check with its output. Write `All checklist items verified` when none apply. Nothing else.
 
 Skill-template example:

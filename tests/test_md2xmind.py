@@ -240,6 +240,33 @@ class Md2XmindTest(unittest.TestCase):
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("12 levels deep", problems[0])
 
+    def test_indent_jumps_flags_indent_growing_more_than_one_level(self):
+        # 0083: qack-mind needs 2-space nesting; md2xmind accepted a 4-space jump.
+        text = "# API\n## Validation Cases\n- GET /x\n      - jumped\n  - fine\n    - fine too\n"
+
+        problems = md2xmind.indent_jumps(text)
+
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("Line 4", problems[0])
+
+    def test_indent_jumps_skips_frontmatter_lists(self):
+        text = "---\nsource:\n  - \"[[design]]\"\n---\n# API\n## Validation Cases\n- GET /x\n  - ok\n"
+
+        self.assertEqual(md2xmind.indent_jumps(text), [])
+
+    def test_cli_check_fails_on_indent_jump(self):
+        with TemporaryDirectory() as directory:
+            outline = Path(directory) / "jump.md"
+            outline.write_text("# API\n## Validation Cases\n- GET /x\n    - jumped\n", encoding="utf-8")
+
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), str(outline), "--check"],
+                capture_output=True, text=True, check=False,
+            )
+
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Indent: Line 4", result.stderr)
+
     def test_cli_check_fails_on_flat_outline_without_writing(self):
         with TemporaryDirectory() as directory:
             outline = Path(directory) / "flat.md"

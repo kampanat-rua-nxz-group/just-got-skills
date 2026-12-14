@@ -1,5 +1,5 @@
 ---
-name: automate
+name: "automate"
 description: Use when writing or fixing Playwright and TypeScript automation tests, such as an API, integration or contract test, a UI or end-to-end journey, or a flaky test, or when the user invokes /automate.
 argument-hint: "[api | e2e | flaky] [Jira key, case IDs or spec path]"
 ---
@@ -32,7 +32,7 @@ Copy every step of the playbook into the session's task list before you start st
 ## Finish (every playbook)
 
 1. Scope check. Run `git status --short` and `git diff --stat`. Name each changed file outside the spec, support and schema folders, then revert it or give the reason the task needs it.
-2. Record the head the same way as the base. Hand the base-to-head range to a reviewer that did not write the code: invoke `copigot` in a fresh agent, or ask the user for a reviewer. Fix accepted findings as a new unit, starting from the playbook's run step.
+2. Record the head the same way as the base. Hand the base-to-head range to a reviewer that did not write the code: invoke `copigot` in a fresh agent, or ask the user for a reviewer. When no fresh agent can be started, return the range and ask the caller to run `copigot`, and keep the step in the task list as `skip: no fresh agent, range <base>..<head> handed to the caller`. Fix accepted findings as a new unit, starting from the playbook's run step.
 3. Draft the commit message: invoke `gcm`. The human runs every `git add`, `git commit` and `git push`.
 
 ## Rules for every run

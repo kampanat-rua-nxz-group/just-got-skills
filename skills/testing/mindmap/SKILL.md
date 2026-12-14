@@ -13,7 +13,7 @@ Turn feature requirements into a QA use-case mind map: the agent writes a Markdo
 1. **Gather context** — read the feature description, user story, acceptance criteria, spec, and design doc, including error codes, messages, and limits. Ask only when ambiguity prevents mapping; handle undocumented values as described below.
 2. **Build the map** using the taxonomy below. Put expected-result leaves under each sample input/data test; bold scenario conditions that need attention in the Markdown outline.
 3. **Review coverage** and populate Coverage Gaps from the completed trees. Before saving, check each Business Scenarios and Journey tree against the nesting rule in section 2: no `continue` leaf, no run of gate siblings at one indent, and every gate's passing branch contains the next gate. Also check Journeys: none runs deeper than about 10 levels, a long one is split by phase and numbered, each piece ends on a pointer to the next, and each piece is itself a chain, not one gate over a flat list of outcomes. Fix any tree that fails.
-4. **Save the outline** as plain Markdown at `docs/testcases/<feature>-usecase-map.md` in the project repo. Create the directory if needed; omit frontmatter. Then run `python3 <skill-dir>/scripts/md2xmind.py docs/testcases/<feature>-usecase-map.md --check` and fix the outline until it prints `Nesting OK`. The check catches `continue` leaves, gates listed flat under one parent, and Journeys deeper than 10 levels. It cannot catch a Journey piece that is one gate over a flat list of outcomes, so keep reviewing that by eye.
+4. **Save the outline.** First search for existing maps (`*-usecase-map.md`) in the project and its notes. If they exist, save beside them and follow their naming and folder layout. Otherwise save as plain Markdown at `docs/testcases/<feature>-usecase-map.md` in the project repo, create the directory if needed, and omit frontmatter. Then run `python3 <skill-dir>/scripts/md2xmind.py docs/testcases/<feature>-usecase-map.md --check` and fix the outline until it prints `Nesting OK`. The check catches `continue` leaves, gates listed flat under one parent, and Journeys deeper than 10 levels. It cannot catch a Journey piece that is one gate over a flat list of outcomes, so keep reviewing that by eye.
 5. **Render** the `.xmind` beside the outline. Resolve `<skill-dir>` to the directory containing this loaded `SKILL.md`:
    ```bash
    python3 <skill-dir>/scripts/md2xmind.py docs/testcases/<feature>-usecase-map.md \
@@ -27,7 +27,7 @@ Outline = source of truth. Treat `.xmind` as a disposable rendering. Before rege
 
 Use the API or feature group as the root and `##` for each branch.
 
-For a UI journey (screens, not endpoints), or any map written into qack-mind, read the [UI journey variant](REFERENCE.md#ui-journey-variant) before building the map. It replaces the Method, Path, Headers and gate-order specifics below and keeps the rest.
+For a UI journey (screens, not endpoints), read the [UI journey variant](REFERENCE.md#ui-journey-variant) before building the map. It replaces the Method, Path, Headers and gate-order specifics below and keeps the rest. A per-endpoint API map written into qack-mind keeps this taxonomy and is uploaded as it is; ask the user when the shape is unclear. Before any qack-mind write, read [Writing into qack-mind](REFERENCE.md#writing-into-qack-mind).
 
 ### 1. Validation Cases
 
@@ -45,6 +45,8 @@ Group query cases as endpoint → Query parameters → parameter name → case; 
 Every validation case includes a `Sample input:` child with concrete request data. Nest that input's expected-result leaves beneath it. Supply representative values for each relevant equivalence class: omitted, empty (`?limit=`), whitespace (`?limit=%20`), malformed, wrong type, and boundaries just below/at/above documented limits. Distinguish omission from the literal string `null`. Keep other inputs valid; split samples into separate cases when expected outcomes differ. Use safe synthetic values; if a limit or fixture is unknown, identify the missing prerequisite in Open Questions / Notes and mark the affected case `@TBD` rather than inventing it.
 
 For Method and Path/Endpoint cases, use the [default routing error bodies](REFERENCE.md#default-routing-errors).
+
+**An unknown extra field and an empty body are `@TBD` by default.** Services differ: a strict decoder rejects an unknown field with 400 where a lenient one ignores it, and a required-body check turns an empty body into a fixed error. Write a firm result only when the decoder behaviour is cited from the service source or a probe, and invoke `probe` to fill it.
 
 Cover all schema validation here. Business Scenarios assumes valid input and covers subsequent decisions.
 
@@ -165,6 +167,8 @@ Place this branch last. List every:
 - **Skipped gates** — gates recorded in Open Questions / Notes
 - **Continuation with no fail fork** — passing branches without failure siblings
 
+In the outline, write the first node as `TBD-tagged forks`, with no leading `@`. qack-mind's `create_map` reads an `@word` token as a label and drops it from the title.
+
 ## Expected results are children of sample input/data tests
 
 Write each expected assertion from the design doc as a leaf under its sample input/data test. The HTTP status is its own leaf. An error response is one assertion, so its error code, error type and message go on one leaf, one part per line, joined by `<br>` (leave out a part the design does not give). Every other assertion (side effect, field, header) is one leaf each:
@@ -181,6 +185,8 @@ Write each expected assertion from the design doc as a leaf under its sample inp
 ```
 
 Use `TBD` for undocumented result fields and tag the affected fork `@TBD`. If the code is known but the message is not, only the message becomes `TBD`.
+
+When the route's spec gives an error code but no message, take the message from the error catalogue by error ID. Never look it up by the `code` slug, and never copy it from a sibling map unless the error ID matches: two IDs can share one slug with different messages.
 
 To fill `TBD` results from the service's source code or a real API call, invoke `probe`.
 

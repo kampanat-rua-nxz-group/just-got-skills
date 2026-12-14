@@ -153,6 +153,35 @@ CONTINUE_LEAF_RE = re.compile(r"\bcontinue$", re.IGNORECASE)
 MAX_JOURNEY_DEPTH = 10
 
 
+def indent_jumps(text):
+    """Return lines whose bullet indent grows by more than 2 spaces over the line above.
+
+    md2xmind still nests them, but qack-mind create_map needs 2-space steps (0083).
+    """
+    problems = []
+    previous = None
+    in_frontmatter = False
+    for lineno, raw in enumerate(text.splitlines(), 1):
+        if lineno == 1 and raw.rstrip() == "---":
+            in_frontmatter = True
+            continue
+        if in_frontmatter:
+            in_frontmatter = raw.rstrip() != "---"
+            continue
+        if HEADING_RE.match(raw.rstrip()):
+            previous = None
+            continue
+        bullet = BULLET_RE.match(raw.rstrip())
+        if not bullet:
+            continue
+        indent = len(bullet.group(1).replace("\t", "  "))
+        limit = 0 if previous is None else previous + 2
+        if indent > limit:
+            problems.append(f"Line {lineno}: indent grows from {previous or 0} to {indent} spaces; nest one level (2 spaces) at a time")
+        previous = indent
+    return problems
+
+
 def lint_outline(root):
     """Return nesting problems in Business Scenarios and Journey trees.
 
@@ -273,20 +302,26 @@ def main():
 
     try:
         with open(args.outline, encoding="utf-8") as fh:
-            root = parse_outline(fh.read())
+            text = fh.read()
+        root = parse_outline(text)
     except (OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
 
     problems = lint_outline(root)
+    jumps = indent_jumps(text)
     if args.check:
+        for jump in jumps:
+            print(f"Indent: {jump}", file=sys.stderr)
+        if jumps:
+            sys.exit(1)
         for problem in problems:
             print(f"Nesting: {problem}", file=sys.stderr)
         if problems:
             sys.exit(1)
         print(f"Nesting OK: {args.outline}")
         return
-    for problem in problems:
+    for problem in problems + jumps:
         print(f"Warning: {problem}", file=sys.stderr)
 
     content = build_content_json(root)

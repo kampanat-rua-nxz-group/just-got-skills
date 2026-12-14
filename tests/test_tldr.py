@@ -206,6 +206,18 @@ class CheckNoteTest(unittest.TestCase):
         self.assertTrue(any("import" in error for error in errors), errors)
         self.assertTrue(any("100 columns" in error for error in errors), errors)
 
+    def test_template_braces_in_quoted_code_are_not_placeholders(self):
+        # 0081: Bruno and Handlebars code uses {{var}} for real.
+        note = GOOD_NOTE.replace(" export function placeOrder", " url: \"{{baseUrl}}/orders\"\n export function placeOrder")
+        note = note.replace("## Tests\n", "## Tests\n\nThe request reads `{{baseUrl}}`.\n")
+        errors, _, _ = self.check(note, {**PR, "additions": 300})
+        self.assertFalse(any("placeholder" in error for error in errors), errors)
+
+    def test_template_braces_in_prose_are_still_placeholders(self):
+        note = GOOD_NOTE.replace("## Tests\n", "## Tests\n\nSummary: {{fill me}}\n")
+        errors, _, _ = self.check(note)
+        self.assertTrue(any("placeholder" in error for error in errors), errors)
+
     def test_reports_a_removed_test_the_note_leaves_out(self):
         tests = "removed\ttests/orders.spec.ts\t20\tcharges shipping twice\n"
         errors, _, _ = self.check(GOOD_NOTE, PR, tests)

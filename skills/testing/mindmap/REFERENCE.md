@@ -15,7 +15,7 @@ Capture the status as one leaf and the code and message together as one leaf (jo
 
 ## UI journey variant
 
-Use when the map covers screens and flows instead of endpoints, or when it is written into qack-mind through `create_map`. Do not copy the shape of a prose journey note (step, then a Flow list, then a Cases list). That gives long sibling lists and one tall column. Keep the four branches, the nesting rule and the expected-result rule from SKILL.md. Change these parts.
+Use when the map covers screens and flows instead of endpoints. A per-endpoint API map written into qack-mind does not switch to this variant. Do not copy the shape of a prose journey note (step, then a Flow list, then a Cases list). That gives long sibling lists and one tall column. Keep the four branches, the nesting rule and the expected-result rule from SKILL.md. Change these parts.
 
 - **Validation Cases** group by screen, then field, then case. Under each case put a `Sample input:` child with the value typed or chosen, and the expected result under it. There are no Method, Path/Endpoint or Headers branches. Add a branch for a request parameter only when the screen exposes one.
 - **Journeys** split by phase (for example Sign up, Onboarding, First payment). Number the pieces, end each on a pointer to the next, and keep each piece a chain, as SKILL.md describes.
@@ -212,13 +212,19 @@ The contracts below are illustrative. This example’s `GET /ethereum/transfers`
   - Scope: query-validation excerpt; business decision tree still needs mapping
 
 ## Coverage Gaps
-- @TBD forks
+- TBD-tagged forks
   - Content-Type mismatch on POST /ethereum/build-transfer — HTTP status and error code undefined
   - status case sensitivity on GET /ethereum/transfers — response behavior undefined
 - Unmapped flow: business decision tree for GET /ethereum/transfers
 - Skipped gates: authorization on POST /ethereum/build-transfer — no roles
 - Gates with continuation but no fail fork: (none)
 ```
+
+## Writing into qack-mind
+
+- Run `md2xmind.py --check` first. It also flags an indent that grows by more than 2 spaces, which md2xmind renders but `create_map` does not nest.
+- After `create_map`, call `read_map` and compare its node count with the topic count md2xmind prints. A lower count means a line was dropped or merged.
+- For an in-place edit (to keep the map id and comments), set labels with `set_labels`. `add_node` and `rename_node` store `@label` text in the title literally, and only `create_map` parses it.
 
 ## Notes
 

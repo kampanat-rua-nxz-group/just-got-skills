@@ -1,5 +1,5 @@
 ---
-name: copigot
+name: "copigot"
 description: Use when reviewing or auditing Playwright and TypeScript automation specs, tests, services, models, helpers, or utilities, including pre-PR checks and the /copigot trigger.
 argument-hint: "[file-or-folder path]"
 ---
@@ -33,11 +33,15 @@ If the environment can invoke the dedicated reviewer `automation-qa-reviewer`, d
 ```
 Review <target> in this repo.
 
+Read <absolute path to this skill>/CHECKLIST.md first and apply its contract over your built-in copy
+where they differ; the bundled file is the current version.
 Discover the repo's conventions first, then apply the full ten-area checklist. Return one
 markdown report: an Act on list, severity sections (CRITICAL / HIGH / MEDIUM / LOW / NIT)
 and a Dismissed list.
 Include file:line citations and TypeScript fix snippets. Do not write or edit any files.
 ```
+
+Fill in the absolute path of the directory holding this `SKILL.md`. An installed agent is a copy and can lag the checklist; the prompt keeps the review on the current contract.
 
 If the dedicated reviewer is unavailable, run the inline fallback yourself in read-only mode. Read [CHECKLIST.md](CHECKLIST.md), bundled next to this skill, for discovery, all ten checklist areas, severity definitions, and the report format. Use available file-reading and file-search capabilities to inspect the repo's configuration and test layout, then apply the full contract.
 

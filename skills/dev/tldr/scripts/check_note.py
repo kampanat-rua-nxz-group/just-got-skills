@@ -57,6 +57,18 @@ def code_blocks(body: str) -> list[tuple[str, list[str]]]:
     return blocks
 
 
+def prose(text: str) -> str:
+    """Text outside fenced blocks and inline code, where {{var}} is quoted syntax (0081)."""
+    kept, fenced = [], False
+    for line in text.splitlines():
+        if re.match(r"^\s*(`{3,}|~{3,})", line):
+            fenced = not fenced
+            continue
+        if not fenced:
+            kept.append(re.sub(r"`[^`]*`", "", line))
+    return "\n".join(kept)
+
+
 def section(body: str, heading: str) -> str:
     match = re.search(rf"^{re.escape(heading)}\s*$(.*?)(?=^## |\Z)", body, re.M | re.S)
     return match.group(1) if match else ""
@@ -77,7 +89,7 @@ def check(note: str, pr: dict, test_changes: str | None = None) -> tuple[list[st
         errors.append(f"head_sha {keys['head_sha']} is not the PR head {pr.get('headRefOid')}; gather again")
     if not re.search(rf"^{re.escape(USER_SECTION)}\s*$", body, re.M):
         errors.append(f"missing the user-owned {USER_SECTION!r} section")
-    if "{{" in note:
+    if "{{" in prose(note):
         errors.append("a {{...}} placeholder is left in the note")
 
     shown = 0

@@ -462,6 +462,13 @@ class CopigotContractTest(unittest.TestCase):
                     "hides the contract",
                 ))
 
+    def test_delegation_prompt_points_the_agent_at_the_bundled_checklist(self):
+        # 0095: an installed agent copy drifts; the prompt must name the current source.
+        text = self.SKILL.read_text(encoding="utf-8")
+        step2 = text.split("### Step 2", 1)[1].split("### Step 3", 1)[0]
+        prompt = step2.split("```", 2)[1]
+        assert_contains_all(prompt, ("<absolute path to this skill>/CHECKLIST.md", "over your built-in copy"))
+
     def test_report_leads_with_act_on_and_ends_with_dismissed(self):
         for path in (self.CHECKLIST, self.REVIEWER):
             with self.subTest(path=path):

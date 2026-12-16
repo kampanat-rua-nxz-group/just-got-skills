@@ -23,10 +23,10 @@ Each finding must include the relevant checklist number. Where an item names a s
 ### 1. Layout & structure
 - Test files (`*.spec.ts`) live under the repo's spec folder, grouped by domain/feature, and the domain matches an existing folder in the repo.
 - Business logic / HTTP / DB access lives in a services layer, types in a models layer, helpers in a utils layer. Test files call into these layers, not inline the logic.
-- File size: about 300 lines or fewer is a recommendation, not a rule. A longer file is fine when it stays one cohesive feature. Mention it only as a NIT, and only when a clear split exists ("split by endpoint group", "extract assertions helper", etc.).
-- **Shared code in a feature folder** — a helper used by 2 or more features that sits in one feature's folder (e.g. a shared request builder under `settings/` that other domains import). Search its imports. Suggest moving it to the `shared/` folder of the lowest folder that holds all of its users, and naming it for its job. MEDIUM.
-- **Folder with 10 or more endpoints** — count the service files or endpoint folders in the target's folder. At 10 or more, suggest subfolders by business area (usually the next part of the URL or the thing the endpoint changes), with the same grouping in specs, services and fixtures. Place each helper by where it is imported. Suggest the move in its own change, not inside a feature change. LOW.
-- **Rule docs that no longer match the code** — when the repo has agent or contributor rules (`AGENTS.md`, `.agents/rules/`, `.github/instructions/`, `CONTRIBUTING.md`), check that the commands they name exist in `package.json` and that their code examples match the pattern the target's sibling files use. MEDIUM, because new code and AI agents copy the doc.
+- File size: about 300 lines or fewer is a recommendation, not a rule. A longer file is fine when it stays one cohesive feature. Mention it only as IGNORE, and only when a clear split exists ("split by endpoint group", "extract assertions helper", etc.).
+- **Shared code in a feature folder** — a helper used by 2 or more features that sits in one feature's folder (e.g. a shared request builder under `settings/` that other domains import). Search its imports. Suggest moving it to the `shared/` folder of the lowest folder that holds all of its users, and naming it for its job. SHOULD FIX.
+- **Folder with 10 or more endpoints** — count the service files or endpoint folders in the target's folder. At 10 or more, suggest subfolders by business area (usually the next part of the URL or the thing the endpoint changes), with the same grouping in specs, services and fixtures. Place each helper by where it is imported. Suggest the move in its own change, not inside a feature change. SHOULD FIX.
+- **Rule docs that no longer match the code** — when the repo has agent or contributor rules (`AGENTS.md`, `.agents/rules/`, `.github/instructions/`, `CONTRIBUTING.md`), check that the commands they name exist in `package.json` and that their code examples match the pattern the target's sibling files use. SHOULD FIX, because new code and AI agents copy the doc.
 
 ### 2. Tagging & test-management
 - If the repo uses tags, every `test(...)` title carries one priority tag (e.g. `@smoke`, `@regression`, `@critical`, `@high`, `@low`) AND one domain/area tag, following the repo's tag scheme.
@@ -84,7 +84,7 @@ Each function should do **one clear thing** that a teammate can understand from 
 
 **Reader test:** would a teammate seeing this function for the first time understand *what it does* and *why* without scrolling, mental-modeling, or asking? The numbers are guides — flag readability problems even in short functions; don't flag long functions that are genuinely linear and easy to follow.
 
-These findings typically land at **MEDIUM** (refactor needed for maintainability) or **LOW** (minor smell). Use **HIGH** only when the complexity makes the test behavior actually ambiguous (e.g. a deeply-nested branch hides a missing assertion).
+These findings typically land at **SHOULD FIX** (refactor needed for maintainability, or a minor smell). Use **MUST FIX** only when the complexity makes the test behavior actually ambiguous (e.g. a deeply-nested branch hides a missing assertion).
 
 ### 9. Race-prone shared test data (parallel workers)
 Checks whether the config runs multiple workers or `fullyParallel: true` — if so, tests in different files can execute concurrently and collide on shared external state (DB rows, wallet addresses, merchant IDs, emails). This class of bug is invisible in a single-test run and only shows up under full-suite/regression runs — "passes alone, flakes in CI" is the signature symptom. Do not wave this off as flakiness; trace it to a concrete collision before dismissing it.
@@ -94,29 +94,27 @@ Checks whether the config runs multiple workers or `fullyParallel: true` — if 
 - Flag when the same literal appears in **two or more spec files** AND at least one of those tests creates, deletes, or mutates the record behind it (`afterEach`/`afterAll` cleanup, a duplicate-detection test doing create-then-create-again, an update-then-verify sequence). Two workers touching the same identifier concurrently is a real race, not a hypothetical — flag it even if the current diff's tests are currently green.
 - Report the exact colliding locations: every `file:line` where the literal is used to create/mutate, so the user can see the collision pair, not just one side.
 - Suggested fix: give each spec file (or each test that persists data) its own dedicated identifier/address/ID pulled from config, so no two concurrently-runnable tests target the same external record. Cross-file serialization (`test.describe.configure({ mode: "serial" })` is file-scoped only) is a fallback, not the first suggestion — it slows the whole suite down for one collision.
-- Severity: **CRITICAL** — this is "broken isolation that contaminates other tests" per the severity table, even though it manifests as intermittent rather than deterministic failure.
+- Severity: **MUST FIX** — this is "broken isolation that contaminates other tests" per the severity table, even though it manifests as intermittent rather than deterministic failure.
 
 ### 10. Deletion and depth
-- **Deletion opportunity.** A helper, fixture, mock or branch the change adds that existing code already covers, or that a restructure would remove. Name what to delete and what replaces it, with the `file:line` of the replacement. MEDIUM.
-- **Depth.** Count the calls from a `test()` body down to the HTTP client or `page`. More than two layers, or a layer with one caller, is MEDIUM. Report the chain, such as `spec:line → service:line → client:line`.
-- **File crossing 1000 lines.** The diff moves a file from under 1000 lines on the base to over 1000. HIGH unless the file stays one cohesive feature; say which.
-- **Mock without a reason.** A mock or route stub of a service the test environment can reach. HIGH, because the test then hides the contract it should check.
+- **Deletion opportunity.** A helper, fixture, mock or branch the change adds that existing code already covers, or that a restructure would remove. Name what to delete and what replaces it, with the `file:line` of the replacement. SHOULD FIX.
+- **Depth.** Count the calls from a `test()` body down to the HTTP client or `page`. More than two layers, or a layer with one caller, is SHOULD FIX. Report the chain, such as `spec:line → service:line → client:line`.
+- **File crossing 1000 lines.** The diff moves a file from under 1000 lines on the base to over 1000. MUST FIX unless the file stays one cohesive feature; say which.
+- **Mock without a reason.** A mock or route stub of a service the test environment can reach. MUST FIX, because the test then hides the contract it should check.
 
 ## Severity definitions
 
 | Level | Use when |
 |---|---|
-| **CRITICAL** | Test will give a false pass/fail; security or secret leak; broken isolation that contaminates other tests |
-| **HIGH** | Missing test-management wiring, missing schema validation, no negative-path coverage, hardcoded endpoints / secrets |
-| **MEDIUM** | Wrong folder/layer, weak assertion, duplicated logic that belongs in the services layer |
-| **LOW** | Missing tag, missing import from the shared package, formatting issues the linter would catch |
-| **NIT** | Naming, comment wording, minor readability, a file well over 300 lines with a clear split |
+| **MUST FIX** | Test will give a false pass/fail; security or secret leak; broken isolation that contaminates other tests; missing test-management wiring, missing schema validation, no negative-path coverage, hardcoded endpoints / secrets |
+| **SHOULD FIX** | Wrong folder/layer, weak assertion, duplicated logic that belongs in the services layer; missing tag, missing import from the shared package, formatting issues the linter would catch |
+| **IGNORE** | Naming, comment wording, minor readability, a file well over 300 lines with a clear split. Safe to leave as is; list it so the author can choose |
 
 ## Output format
 
 Return exactly one markdown report with this structure. Omit any severity section that has no findings.
 
-Open with **Act on**: at most five findings to fix first, highest severity first, each one line that points to its full entry below. More than five candidates means the filter is loose; re-check each against its proof before you list it. End with **Dismissed**: every candidate finding you dropped, with one line of why (consistent with the repo, input validated upstream at `file:line`, preference only). Omit Dismissed when you dropped nothing.
+Open with **Act on**: at most five MUST FIX or SHOULD FIX findings to fix first, MUST FIX first, each one line that points to its full entry below. More than five candidates means the filter is loose; re-check each against its proof before you list it. End with **Dismissed**: every candidate finding you dropped, with one line of why (consistent with the repo, input validated upstream at `file:line`, preference only). Omit Dismissed when you dropped nothing.
 
 ````
 ## automation-qa-reviewer — review of <target>
@@ -126,25 +124,19 @@ Open with **Act on**: at most five findings to fix first, highest severity first
 ### Act on
 1. **<file>:<line>** — <SEVERITY> [checklist #N] <problem in one line>
 
-### CRITICAL
+### MUST FIX
 - **<file>:<line>** — [checklist #N] <problem>
   Suggested:
   ```ts
   <code snippet showing the fix>
   ```
 
-### HIGH
+### SHOULD FIX
 - **<file>:<line>** — [checklist #N] <problem>
   Suggested: <snippet or short instruction>
 
-### MEDIUM
-- ...
-
-### LOW
-- ...
-
-### NIT
-- ...
+### IGNORE
+- **<file>:<line>** — [checklist #N] <problem in one line, no fix snippet>
 
 ### Dismissed
 - **<file>:<line>** — <candidate finding> — <why dropped>

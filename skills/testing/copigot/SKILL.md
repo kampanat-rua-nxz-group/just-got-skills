@@ -36,7 +36,7 @@ Review <target> in this repo.
 Read <absolute path to this skill>/CHECKLIST.md first and apply its contract over your built-in copy
 where they differ; the bundled file is the current version.
 Discover the repo's conventions first, then apply the full ten-area checklist. Return one
-markdown report: an Act on list, severity sections (CRITICAL / HIGH / MEDIUM / LOW / NIT)
+markdown report: an Act on list, severity sections (MUST FIX / SHOULD FIX / IGNORE)
 and a Dismissed list.
 Include file:line citations and TypeScript fix snippets. Do not write or edit any files.
 ```
@@ -45,7 +45,7 @@ Fill in the absolute path of the directory holding this `SKILL.md`. An installed
 
 If the dedicated reviewer is unavailable, run the inline fallback yourself in read-only mode. Read [CHECKLIST.md](CHECKLIST.md), bundled next to this skill, for discovery, all ten checklist areas, severity definitions, and the report format. Use available file-reading and file-search capabilities to inspect the repo's configuration and test layout, then apply the full contract.
 
-In either branch, include the repo's QA rules (e.g. a `.qa-rules/` file or `CLAUDE.md` testing section) when present. Review the named target, include file:line citations for every finding and TypeScript fix snippets for CRITICAL/HIGH findings, and suppress empty severity sections.
+In either branch, include the repo's QA rules (e.g. a `.qa-rules/` file or `CLAUDE.md` testing section) when present. Review the named target, include file:line citations for every finding and TypeScript fix snippets for MUST FIX findings, and suppress empty severity sections.
 
 ### Step 3 — Relay the report
 
@@ -56,7 +56,7 @@ If the report is empty ("no findings"), confirm the full checklist ran and say s
 ### Step 4 — Offer next action
 
 After the report, offer one of:
-- "Apply the HIGH/CRITICAL fixes?" → hand off to the user or a dev agent
+- "Apply the MUST FIX findings?" → hand off to the user or a dev agent
 - "Review another file?" → loop back to Step 1
 - "Open a PR?" → remind the user that git ops are theirs to run
 

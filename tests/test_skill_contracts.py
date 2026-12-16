@@ -381,7 +381,8 @@ class CopigotContractTest(unittest.TestCase):
     SHARED_START = "<!-- BEGIN SHARED REVIEW CONTRACT -->"
     SHARED_END = "<!-- END SHARED REVIEW CONTRACT -->"
     CHECKS = tuple(f"### {number}." for number in range(1, 11))
-    SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "NIT")
+    SEVERITIES = ("MUST FIX", "SHOULD FIX", "IGNORE")
+    OLD_SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "NIT")
 
     def shared_contract(self, path: Path) -> str:
         text = path.read_text(encoding="utf-8")
@@ -419,6 +420,13 @@ class CopigotContractTest(unittest.TestCase):
                     assert_contains_all(contract, (
                         f"| **{severity}** |", f"### {severity}",
                     ))
+
+    def test_findings_use_fix_levels_not_five_severities(self):
+        for path in (self.CHECKLIST, self.REVIEWER, self.SKILL):
+            with self.subTest(path=path):
+                text = path.read_text(encoding="utf-8")
+                for old in self.OLD_SEVERITIES:
+                    self.assertNotRegex(text, rf"\b{old}\b")
 
     def test_layout_check_flags_misplaced_shared_code_and_long_folders(self):
         for path in (self.CHECKLIST, self.REVIEWER):
@@ -478,8 +486,8 @@ class CopigotContractTest(unittest.TestCase):
                     "one line of why",
                 ))
                 order = [report.index(heading) for heading in (
-                    "**Summary:**", "### Act on", "### CRITICAL",
-                    "### NIT", "### Dismissed",
+                    "**Summary:**", "### Act on", "### MUST FIX",
+                    "### SHOULD FIX", "### IGNORE", "### Dismissed",
                 )]
                 self.assertEqual(order, sorted(order))
 
@@ -497,7 +505,7 @@ class CopigotContractTest(unittest.TestCase):
             "ten-area checklist", "deletion and depth",
             "dedicated reviewer", "inline fallback",
             "automation-qa-reviewer", "CHECKLIST.md", "read-only",
-            "verbatim", "no findings", "Apply the HIGH/CRITICAL fixes?",
+            "verbatim", "no findings", "Apply the MUST FIX findings?",
             "Review another file?", "Open a PR?",
         ))
         self.assertEqual(entrypoint.count("### Step "), 4)

@@ -10,6 +10,8 @@ Create a Conventional-Commit-style pull request title and description from a bra
 
 ## Workflow
 
+Start with one command from the repo root: `python3 <skill-dir>/scripts/gather.py`, where `<skill-dir>` is the folder of this file. Add `--base <ref>` when the user named a parent. It prints `Head:`, `Base:` with the reason, the `Behind base:` line, `Template:` and the test commands from `package.json` and CI. That settles steps 1, 3 and 4; step 5 still checks the README. Run those steps by hand only when the script exits non-zero or Python 3 is missing; the commands below are what it runs.
+
 1. **Detect the base branch.** Complete this step when a base is identified; ask the user only if none of these yields one:
    - **Named parent.** If the user names a parent PR or branch ("stacked on #15", "based on X"), use it: `gh pr view <n> --json headRefName,baseRefName`, `git fetch origin <headRefName>`, base = `<headRefName>`, compare against `origin/<headRefName>`.
    - **Stacked-parent probe.** Otherwise, before falling back to `main`, check whether HEAD sits on another open PR: `gh pr list --state open --json number,headRefName,headRefOid`; keep each PR whose `headRefOid` is an ancestor of HEAD (`git merge-base --is-ancestor <oid> HEAD`) and is not HEAD itself, and pick the one with the fewest commits in `git rev-list --count <oid>..HEAD`. Say which PR you stacked on.

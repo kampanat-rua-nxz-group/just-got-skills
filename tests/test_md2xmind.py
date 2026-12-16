@@ -283,6 +283,57 @@ class Md2XmindTest(unittest.TestCase):
             self.assertIn("Nesting: Business Scenarios > Submit withdrawal", result.stderr)
             self.assertEqual(sorted(p.name for p in Path(directory).iterdir()), ["flat.md"])
 
+    GAPS_OUTLINE = """# Payments
+## Validation Cases
+- POST /payments
+  - unknown field @TBD
+    - Sample input: extra=1
+      - HTTP Status TBD
+## Business Scenarios
+- Submit payment
+  - Authenticated?
+    - Authenticated
+      - Balance sufficient?
+        - Balance sufficient → Success @observed
+          - HTTP Status 200
+## Coverage Gaps
+- TBD-tagged forks
+  - old entry @TBD
+"""
+
+    def test_cli_gaps_drafts_coverage_gaps_from_the_trees(self):
+        with TemporaryDirectory() as directory:
+            outline = Path(directory) / "gaps.md"
+            outline.write_text(self.GAPS_OUTLINE, encoding="utf-8")
+
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), str(outline), "--gaps"],
+                capture_output=True, text=True, check=False,
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), [
+                "## Coverage Gaps",
+                "- TBD-tagged forks",
+                "  - Validation Cases > POST /payments > unknown field",
+                "- observed forks",
+                "  - Business Scenarios > Submit payment > Authenticated? > Authenticated"
+                " > Balance sufficient? > Balance sufficient → Success",
+                "- Continuation with no fail fork",
+                "  - Business Scenarios > Submit payment > Authenticated?",
+                "  - Business Scenarios > Submit payment > Authenticated? > Authenticated"
+                " > Balance sufficient?",
+            ])
+            self.assertEqual(sorted(p.name for p in Path(directory).iterdir()), ["gaps.md"])
+
+
+class MindmapSkillUsesGapsTest(unittest.TestCase):
+    def test_coverage_review_starts_from_the_gaps_draft(self):
+        text = (ROOT / "skills/testing/mindmap/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("--gaps", text)
+        self.assertLess(text.index("4. **Save the outline.**"), text.index("--gaps"))
+        self.assertLess(text.index("--gaps"), text.index("5. **Render**"))
+
 
 if __name__ == "__main__":
     unittest.main()

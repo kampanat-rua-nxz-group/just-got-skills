@@ -17,6 +17,7 @@ Outline conventions:
 Usage:
     python3 md2xmind.py outline.md -o output.xmind
     python3 md2xmind.py outline.md --check     # nesting lint only, no output
+    python3 md2xmind.py outline.md --gaps      # draft the Coverage Gaps branch, no output
 """
 
 import argparse
@@ -221,6 +222,40 @@ def lint_outline(root):
     return problems
 
 
+def coverage_gaps(root):
+    """Return the Coverage Gaps branch, drafted from the other trees, as Markdown lines.
+
+    Lists @TBD forks, @observed forks, and gates in Business Scenarios or a
+    Journey whose only child is the passing branch (no failure sibling).
+    Skipped gates live in Open Questions / Notes as prose, so they stay manual.
+    """
+    tbd, observed, no_fail = [], [], []
+
+    def walk(topic, path, in_flow):
+        for child in topic.children:
+            child_path = f"{path} > {child.title}" if path else child.title
+            if "TBD" in child.labels:
+                tbd.append(child_path)
+            if "observed" in child.labels:
+                observed.append(child_path)
+            if in_flow and child.title.endswith("?") and len(child.children) == 1:
+                no_fail.append(child_path)
+            walk(child, child_path, in_flow)
+
+    for branch in root.children:
+        if branch.title.startswith("Coverage Gaps"):
+            continue
+        in_flow = branch.title.startswith(("Business Scenarios", "Journey:"))
+        walk(branch, branch.title, in_flow)
+    lines = ["## Coverage Gaps"]
+    for title, items in (("TBD-tagged forks", tbd), ("observed forks", observed),
+                         ("Continuation with no fail fork", no_fail)):
+        if items:
+            lines.append(f"- {title}")
+            lines += [f"  - {item}" for item in items]
+    return lines
+
+
 def new_id():
     return str(uuid.uuid4())
 
@@ -296,9 +331,13 @@ def main():
         "--check", action="store_true",
         help="Lint Business Scenarios and Journey nesting; write nothing",
     )
+    parser.add_argument(
+        "--gaps", action="store_true",
+        help="Print a Coverage Gaps draft from the other trees; write nothing",
+    )
     args = parser.parse_args()
-    if not args.check and not args.output:
-        parser.error("-o/--output is required unless --check is given")
+    if not args.check and not args.gaps and not args.output:
+        parser.error("-o/--output is required unless --check or --gaps is given")
 
     try:
         with open(args.outline, encoding="utf-8") as fh:
@@ -308,6 +347,9 @@ def main():
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
 
+    if args.gaps:
+        print("\n".join(coverage_gaps(root)))
+        return
     problems = lint_outline(root)
     jumps = indent_jumps(text)
     if args.check:

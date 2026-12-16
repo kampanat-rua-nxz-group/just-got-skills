@@ -26,6 +26,8 @@ Accept **any** file or folder path the user passes — do not require it to matc
 > deviation under checklist #1 (layout & structure). Never refuse a path for not
 > matching this shape.
 
+Then, from the repo root, run `python3 <skill-dir>/scripts/discover.py <target>`, where `<skill-dir>` is the folder of this file. It prints the config files, QA rule files, lint and test scripts, test and schema dependencies, the target's spec count and `@tag` counts, and each local branch stacked above HEAD that changes the target. That output is the discovery CHECKLIST.md asks for; read a file it names only when a finding needs its content. When a `stacked above:` line names a file, review that file as it is on HEAD and say a newer version exists on that branch, so the report does not flag drift that branch already fixes.
+
 ### Step 2 — Select the reviewer or inline fallback
 
 If the environment can invoke the dedicated reviewer `automation-qa-reviewer`, delegate the review with the working directory, repo name, resolved target, and a self-contained prompt:
@@ -39,6 +41,9 @@ Discover the repo's conventions first, then apply the full ten-area checklist. R
 markdown report: an Act on list, severity sections (MUST FIX / SHOULD FIX / IGNORE)
 and a Dismissed list.
 Include file:line citations and TypeScript fix snippets. Do not write or edit any files.
+
+Discovery output (from scripts/discover.py):
+<paste the Step 1 output>
 ```
 
 Fill in the absolute path of the directory holding this `SKILL.md`. An installed agent is a copy and can lag the checklist; the prompt keeps the review on the current contract.

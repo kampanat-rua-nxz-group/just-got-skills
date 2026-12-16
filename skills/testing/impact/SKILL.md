@@ -22,7 +22,7 @@ Push each fact the change's safety depends on as far down this list as is cheap,
 
 ## Workflow
 
-1. **Resolve the change.** Use the target the user names; otherwise use the diff from the merge base with the base branch through the working tree. Read the diff, the commits, and the PR description when available. List the symbols added, changed, and deleted, and the behavior that now differs, including what the diff does not spell out: defaults, ordering, error paths, and timing.
+1. **Resolve the change.** Use the target the user names; otherwise use the diff from the merge base with the base branch through the working tree. For a change checked out here, start with `python3 <skill-dir>/scripts/changes.py [--base <ref>]`, where `<skill-dir>` is the folder of this file. It prints the merge base, the commits, the changed files, and each top-level symbol added, changed or deleted, with the files that name it. It matches names with regular expressions, so a caller count is a lead to read, not a cited fact. Read the diff, the commits, and the PR description when available. List the symbols added, changed, and deleted, and the behavior that now differs, including what the diff does not spell out: defaults, ordering, error paths, and timing.
 2. **Name the safety fact.** Most risky-looking changes are safe because of one or two facts, such as "the new field is optional in every consumer's schema". State the fact. When it holds, it clears many risks at once, so spend your time here, not on a long list of maybes.
 3. **Look where search stops.**
    - **Contracts:** API response bodies, DB columns and migrations, event or message payloads, file formats, and other services or languages that read the same data.

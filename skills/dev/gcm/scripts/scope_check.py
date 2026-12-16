@@ -7,13 +7,16 @@ skipped) with a base commit or tree, then prints one line per finding:
   watch list: <path>             dependency manifest, lockfile, runner config, env file, snapshot
   outside scope: <path>          changed file outside every --allow path
   crossed <N> lines: <path> (<before> -> <after>)
+  secret/PII?: <path>:<line> (<kind>)    with --secrets; added lines only, value never printed
 
 Exit 0 when clean, 1 when there are findings, 2 when git fails.
 """
 from __future__ import annotations
 
 import argparse
+import difflib
 import fnmatch
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -24,6 +27,14 @@ WATCH_NAMES = (
     "playwright.config.*", ".env", ".env.*", "*.snap",
 )
 WATCH_DIR_SUFFIX = "-snapshots"
+SECRET_PATTERNS = (
+    ("private key block", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+    ("cloud access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("platform token", re.compile(r"\b(?:ghp|gho|ghs|xox[bap])[_-][A-Za-z0-9-]{16,}")),
+    ("key assignment", re.compile(
+        r"(?i)(api[_-]?key|secret|token|passw(or)?d|private[_-]?key|mnemonic)\w*[\"']?\s*[:=]\s*[\"'][^\"'\s]{6,}")),
+    ("long digit run", re.compile(r"(?<!\d)\d{13,19}(?!\d)")),
+)
 
 
 class GitError(Exception):
@@ -89,7 +100,27 @@ def on_watch_list(path: str) -> bool:
     return any(fnmatch.fnmatch(parts[-1], pattern) for pattern in WATCH_NAMES)
 
 
-def findings(base_ref: str, allowed: list[str], limit: int) -> tuple[int, list[str]]:
+def added_lines(before: str, after: str) -> list[tuple[int, str]]:
+    """Return (line number, text) for lines in after that are not in before."""
+    old, new = before.splitlines(), after.splitlines()
+    added = []
+    for tag, _i1, _i2, j1, j2 in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+        if tag in ("insert", "replace"):
+            added += [(number + 1, new[number]) for number in range(j1, j2)]
+    return added
+
+
+def secret_hits(path: str, before: str, after: str) -> list[str]:
+    hits = []
+    for number, text in added_lines(before, after):
+        for kind, pattern in SECRET_PATTERNS:
+            if pattern.search(text):
+                hits.append(f"secret/PII?: {path}:{number} ({kind})")
+                break
+    return hits
+
+
+def findings(base_ref: str, allowed: list[str], limit: int, secrets: bool = False) -> tuple[int, list[str]]:
     base = base_blobs(base_ref)
     changed = changed_files(base)
     report: list[str] = []
@@ -101,10 +132,13 @@ def findings(base_ref: str, allowed: list[str], limit: int) -> tuple[int, list[s
             report.append(f"outside scope: {path}{suffix}")
         if deleted:
             continue
-        before = line_count(git("cat-file", "blob", base[path])) if path in base else 0
-        after = line_count(Path(path).read_text(encoding="utf-8", errors="replace"))
+        before_text = git("cat-file", "blob", base[path]) if path in base else ""
+        after_text = Path(path).read_text(encoding="utf-8", errors="replace")
+        before, after = line_count(before_text), line_count(after_text)
         if before <= limit < after:
             report.append(f"crossed {limit} lines: {path} ({before} -> {after})")
+        if secrets:
+            report += secret_hits(path, before_text, after_text)
     return len(changed), report
 
 
@@ -114,9 +148,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allow", action="append", default=[], metavar="PATH",
                         help="folder, file or glob in scope; repeat for each; omit to check only the watch list")
     parser.add_argument("--limit", type=int, default=1000, help="line count a file must not cross (default 1000)")
+    parser.add_argument("--secrets", action="store_true",
+                        help="also flag added lines that look like a secret or personal data")
     args = parser.parse_args(argv)
     try:
-        count, report = findings(args.base, args.allow, args.limit)
+        count, report = findings(args.base, args.allow, args.limit, args.secrets)
     except GitError as exc:
         print(f"scope check: cannot read base {args.base!r}: {exc}", file=sys.stderr)
         return 2

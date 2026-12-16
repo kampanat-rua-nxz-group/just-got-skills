@@ -16,7 +16,7 @@ What you find is **observed behavior**, not a requirement. The system may be wro
    ```bash
    python3 <skill-dir>/scripts/list_tbd.py docs/testcases/<feature>-usecase-map.md
    ```
-   It prints each `TBD`, `TBC`, or `@TBD` line with its line number and branch path. For automation specs, search for `TBD`, `TBC`, `test.skip`, and `test.fixme`. For each case, note the endpoint, the sample input, and which result fields are open: status, error code, message, or body shape.
+   It prints each `TBD`, `TBC`, or `@TBD` line with its line number and branch path. For automation specs, pass the spec folder or files instead, such as `python3 <skill-dir>/scripts/list_tbd.py testCases/`. It prints each line with `TBD`, `TBC`, `test.skip`, or `test.fixme`. For each case, note the endpoint, the sample input, and which result fields are open: status, error code, message, or body shape.
 2. **Choose the source for each case.**
    - **Code first.** Use this when the service repository is readable here.
    - **Live call.** Use this when the repository is out of reach, when the code path is ambiguous, or when the user wants the deployed behavior.

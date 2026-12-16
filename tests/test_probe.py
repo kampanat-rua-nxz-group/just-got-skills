@@ -75,7 +75,36 @@ class ListTbdTest(unittest.TestCase):
         self.assertIn("Error:", result.stderr)
 
 
+class ListTbdSpecTest(unittest.TestCase):
+    def test_lists_skipped_fixme_and_tbd_lines_in_spec_folders(self):
+        with TemporaryDirectory() as directory:
+            specs = Path(directory) / "testCases"
+            (specs / "refund").mkdir(parents=True)
+            (specs / "refund" / "limit.spec.ts").write_text(
+                "test('ok', async () => {});\n"
+                "test.skip('unknown field @TBD', async () => {});\n"
+                "  expect(body.code).toBe('TBC');\n"
+                "test.fixme('timeout', async () => {});\n",
+                encoding="utf-8",
+            )
+            (specs / "refund" / "notes.txt").write_text("TBD\n", encoding="utf-8")
+
+            result = run(specs)
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            spec = specs / "refund" / "limit.spec.ts"
+            self.assertEqual(result.stdout.splitlines(), [
+                f"{spec}:2: test.skip('unknown field @TBD', async () => {{}});",
+                f"{spec}:3: expect(body.code).toBe('TBC');",
+                f"{spec}:4: test.fixme('timeout', async () => {{}});",
+            ])
+
+
 class ProbeContractTest(unittest.TestCase):
+    def test_step_one_lists_spec_cases_with_the_script(self):
+        entrypoint = SKILL.read_text(encoding="utf-8")
+        self.assertIn("list_tbd.py testCases/", entrypoint)
+
     def test_description_is_trigger_focused(self):
         text = SKILL.read_text(encoding="utf-8")
         description = text.split("description:", 1)[1].splitlines()[0]

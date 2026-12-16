@@ -44,6 +44,13 @@ ln -s ~/just-got-skills/skills/dev/gcm           ~/.claude/skills/gcm
 ln -s ~/just-got-skills/skills/dev/pr            ~/.claude/skills/pr
 ln -s ~/just-got-skills/skills/dev/story         ~/.claude/skills/story
 ln -s ~/just-got-skills/skills/dev/tldr          ~/.claude/skills/tldr
+ln -s ~/just-got-skills/skills/dev/comments      ~/.claude/skills/comments
+ln -s ~/just-got-skills/skills/dev/ship          ~/.claude/skills/ship
+ln -s ~/just-got-skills/skills/dev/prune         ~/.claude/skills/prune
+ln -s ~/just-got-skills/skills/dev/summary       ~/.claude/skills/summary
+ln -s ~/just-got-skills/skills/dev/weekly        ~/.claude/skills/weekly
+ln -s ~/just-got-skills/skills/dev/unslop        ~/.claude/skills/unslop
+ln -s ~/just-got-skills/skills/dev/brain         ~/.claude/skills/brain
 ```
 
 `git pull` in `~/just-got-skills` then updates every linked skill in place.
@@ -73,6 +80,13 @@ ln -s ~/just-got-skills/skills/dev/tldr          ~/.claude/skills/tldr
 - **[pr](./skills/dev/pr/SKILL.md)** — PR title + description from the diff between the current branch and its base branch, using the repo's real test commands. Follows the repo's `.github/PULL_REQUEST_TEMPLATE.md` when present, otherwise Why, What changed, Scope, QA focus, Blast Radius and Verification, plus Links when the branch carries a ticket key or test-case IDs. Says how far the branch is behind its base and tests the merge for conflicts before drafting. Copy-paste text only, never runs git or `gh pr create`. `/pr`.
 - **[story](./skills/dev/story/SKILL.md)** — Copy-ready non-defect Jira Stories and Tasks with required requirements fields, testable acceptance criteria, and explicit unresolved questions.
 - **[tldr](./skills/dev/tldr/SKILL.md)** — Summarizes a pull request into a Markdown note in the project's Obsidian vault folder (`prs/`): the change by system part, shortened diffs within 20% of the PR's changed lines, tests checked against their assertions, removed tests, open human review threads, and a QA focus list. Read-only toward GitHub and git; needs `gh`, `jq` and Python 3. `/tldr`.
+- **[comments](./skills/dev/comments/SKILL.md)** — Pulls every review finding on a PR (inline threads, review bodies including Copilot's overview, conversation comments), gives each a must fix, should fix or ignore verdict against the current code, and fixes only the items the user picks. Read-only on GitHub. `/comments`.
+- **[ship](./skills/dev/ship/SKILL.md)** — Branch name, `gcm` commit plan and, with `pr`, the `pr` details for the current changes in one pass. Prints commands for the user to run. `/ship [pr] [stacked on #N] [jira KEY-123]`.
+- **[prune](./skills/dev/prune/SKILL.md)** — Deletes local branches already merged into the default branch with `git branch -d`, and lists squash-merged or unmerged leftovers with their unique commits for the user to decide. `/prune`.
+- **[summary](./skills/dev/summary/SKILL.md)** — Turns the current branch into a Slack update for a non-engineer executive: bullets only, under 80 words, plain words, status that says what was not checked. Read-only.
+- **[weekly](./skills/dev/weekly/SKILL.md)** — Drafts the weekly team progress note in the vault from merged and open PRs, daily logs and plan status, and leaves the lead's risk and people headings blank. `/weekly [YYYY-MM-DD..YYYY-MM-DD]`.
+- **[unslop](./skills/dev/unslop/SKILL.md)** — Removes AI writing patterns from prose and adds a human voice. Vendored from poteto's noodle.
+- **[brain](./skills/dev/brain/SKILL.md)** — Claude Code only. Runs a big job with Fable as the planner and the `opus-builder`, `sonnet-checker` and `haiku-worker` subagents as the hands. Needs those agents in `~/.claude/agents/`. `/brain`.
 
 ## Validate
 
@@ -86,3 +100,5 @@ The first command checks skill packaging, links, references between skills, and 
 ## Credits
 
 `impact` is adapted from the `blast-radius` skill in poteto's [pstack](https://github.com/cursor/plugins/tree/main/pstack), Copyright (c) 2026 Lauren Tan, used under the MIT License. The full notice is in [`skills/testing/impact/LICENSE-pstack.txt`](./skills/testing/impact/LICENSE-pstack.txt), which installs with the skill. The skill-writing and behavior rules in `AGENTS.md` draw on its principles, and the `automate` playbook layout (an ownership line, numbered steps copied into the task list, `skip: <reason>`, a Reply line) follows pstack's `playbooks/`.
+
+`unslop` is copied verbatim from poteto's [noodle](https://github.com/poteto/noodle) at commit `82d2921`, Copyright (c) 2026 Lauren Tan, used under the MIT License. The full notice is in [`skills/dev/unslop/LICENSE-noodle.txt`](./skills/dev/unslop/LICENSE-noodle.txt).

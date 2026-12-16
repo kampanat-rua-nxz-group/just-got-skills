@@ -8,7 +8,7 @@
 4. Name the data shape. Write or reuse the response schema from the API contract, not from a captured response. Decide strict or passthrough for unknown fields from the contract and say which. A field the contract does not define becomes a question for its owner: invoke `questions`.
 5. Write one case end to end. Assert the status, the schema, and each business value the requirement names, such as an amount, a state or an error code. Take each expected value from the requirement, and assert on what the service returns rather than on data the test sent.
 6. Run it: `npx playwright test <spec> --retries=0`. Paste the summary. On a failure, read the first error before you change anything.
-7. Break it. Change the expected business value in the assertion, confirm the run fails, then revert. Paste both summaries.
+7. Break it. Change the expected business value in the assertion and run step 6 again with `--expect fail`. It exits 0 only on a real failure; a skip prints `NOT RED`. Revert, then paste both summaries.
 8. Add the remaining cases as data rows, one `test()` per row. Mock only a dependency the test environment cannot reach, with a one-line reason beside the mock.
 9. Prove stability: `npx playwright test <spec> --repeat-each=5 --retries=0`. Paste the summary.
 10. Run Finish from SKILL.md.

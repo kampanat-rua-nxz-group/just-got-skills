@@ -12,6 +12,8 @@ Run from the repo root. Prints one line per fact:
   target:  the path and its spec file count
   tag:     each @tag used in the target's specs, most used first
   stacked above: local branches built on HEAD that change files in the target
+  behind parent: local branches HEAD was built on that gained commits HEAD
+                 lacks, with the target files those commits change
 Read-only. Exit 0, or 2 when the target does not exist.
 """
 from __future__ import annotations
@@ -102,6 +104,40 @@ def stacked_lines(target: str) -> list[str]:
     return lines or ["stacked above: none"]
 
 
+def trunk() -> str:
+    for name in ("main", "master", "develop"):
+        if git("rev-parse", "--verify", "--quiet", f"refs/heads/{name}").strip():
+            return name
+    return ""
+
+
+def behind_parent_lines(target: str) -> list[str]:
+    """Local branches HEAD was built on that have since gained commits HEAD lacks."""
+    base = trunk()
+    current = git("rev-parse", "--abbrev-ref", "HEAD").strip()
+    if not base or current == base:
+        return ["behind parent: none"]
+    lines = []
+    for branch in git("for-each-ref", "--format=%(refname:short)", "refs/heads").split():
+        if branch in (current, base):
+            continue
+        fork = git("merge-base", "HEAD", branch).strip()
+        tip = git("rev-parse", branch).strip()
+        if not fork or fork == tip:
+            continue  # branch is an ancestor of HEAD, or unrelated
+        if git("rev-list", "--count", f"{base}..{fork}").strip() in ("", "0"):
+            continue  # shares nothing past trunk: a sibling, not a parent
+        changed = git("diff", "--name-only", fork, branch, "--", target).splitlines()
+        if changed:
+            count = git("rev-list", "--count", f"{fork}..{branch}").strip()
+            short = git("rev-parse", "--short", branch).strip()
+            lines.append(
+                f"behind parent: {branch} has {count} commit(s) not in HEAD (tip {short}) "
+                f"changing {', '.join(changed)}"
+            )
+    return lines or ["behind parent: none"]
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print(__doc__.strip(), file=sys.stderr)
@@ -113,7 +149,7 @@ def main(argv: list[str]) -> int:
     specs = spec_files(target)
     lines = config_lines() + package_lines()
     lines.append(f"target: {argv[0]} ({len(specs)} spec files)")
-    lines += tag_lines(specs) + stacked_lines(argv[0])
+    lines += tag_lines(specs) + stacked_lines(argv[0]) + behind_parent_lines(argv[0])
     print("\n".join(lines))
     return 0
 

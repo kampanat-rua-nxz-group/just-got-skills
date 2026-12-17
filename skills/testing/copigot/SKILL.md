@@ -26,7 +26,7 @@ Accept **any** file or folder path the user passes — do not require it to matc
 > deviation under checklist #1 (layout & structure). Never refuse a path for not
 > matching this shape.
 
-Then, from the repo root, run `python3 <skill-dir>/scripts/discover.py <target>`, where `<skill-dir>` is the folder of this file. It prints the config files, QA rule files, lint and test scripts, test and schema dependencies, the target's spec count and `@tag` counts, and each local branch stacked above HEAD that changes the target. That output is the discovery CHECKLIST.md asks for; read a file it names only when a finding needs its content. When a `stacked above:` line names a file, review that file as it is on HEAD and say a newer version exists on that branch, so the report does not flag drift that branch already fixes.
+Then, from the repo root, run `python3 <skill-dir>/scripts/discover.py <target>`, where `<skill-dir>` is the folder of this file. It prints the config files, QA rule files, lint and test scripts, test and schema dependencies, the target's spec count and `@tag` counts, and each local branch stacked above HEAD that changes the target. That output is the discovery CHECKLIST.md asks for; read a file it names only when a finding needs its content. When a `stacked above:` line names a file, review that file as it is on HEAD and say a newer version exists on that branch, so the report does not flag drift that branch already fixes. When a `behind parent:` line names a file, put one line at the top of the report saying HEAD is behind that branch, and mark each finding in those files "possibly fixed on <branch> <tip>".
 
 ### Step 2 — Select the reviewer or inline fallback
 
@@ -44,9 +44,14 @@ Include file:line citations and TypeScript fix snippets. Do not write or edit an
 
 Discovery output (from scripts/discover.py):
 <paste the Step 1 output>
+
+Decision record: <paths of the project's decisions/ and earlier reviews/ notes, or "none">
+Before suggesting a change to config, project dependencies or test isolation, read these.
+When a decision or an earlier fix put the code there, report the trade-off under Dismissed
+or as a question, never as an Act on fix.
 ```
 
-Fill in the absolute path of the directory holding this `SKILL.md`. An installed agent is a copy and can lag the checklist; the prompt keeps the review on the current contract.
+Fill in the absolute path of the directory holding this `SKILL.md`. For the decision record, use the vault folder the workspace instructions map this repo to; list its `decisions/` and `reviews/` notes, or write "none" when there is no mapping. An installed agent is a copy and can lag the checklist; the prompt keeps the review on the current contract.
 
 If the dedicated reviewer is unavailable, run the inline fallback yourself in read-only mode. Read [CHECKLIST.md](CHECKLIST.md), bundled next to this skill, for discovery, all ten checklist areas, severity definitions, and the report format. Use available file-reading and file-search capabilities to inspect the repo's configuration and test layout, then apply the full contract.
 
@@ -54,14 +59,14 @@ In either branch, include the repo's QA rules (e.g. a `.qa-rules/` file or `CLAU
 
 ### Step 3 — Relay the report
 
-Relay the report verbatim to the user. Do not summarize, paraphrase, or trim findings — the user needs the full severity-tagged output to triage.
+Before relaying, grep the decision record for the files named in each MUST FIX finding. Relay the report verbatim to the user. After it, list each hit as the finding and the note's path, since the finding may undo a recorded decision. Do not summarize, paraphrase, or trim findings — the user needs the full severity-tagged output to triage.
 
 If the report is empty ("no findings"), confirm the full checklist ran and say so explicitly rather than just "looks good."
 
 ### Step 4 — Offer next action
 
 After the report, offer one of:
-- "Apply the MUST FIX findings?" → hand off to the user or a dev agent
+- "Apply the MUST FIX findings?" → hand off to the user or a dev agent. Before a fix removes or renames a helper, a key or an export, check the branches above: `git grep -n <name> <branch>` for each `stacked above:` branch. A hit means the fix breaks that branch; say so and leave the change for the top of the stack.
 - "Review another file?" → loop back to Step 1
 - "Open a PR?" → remind the user that git ops are theirs to run
 

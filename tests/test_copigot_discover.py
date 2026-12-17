@@ -90,6 +90,44 @@ class DiscoverTest(unittest.TestCase):
         )
         self.assertNotIn("docs/x.md", result.stdout)
 
+    def test_reports_parent_branch_with_commits_the_reviewed_branch_lacks(self):
+        # Observation 0100: the branch forked from an older commit of its parent,
+        # and the parent later fixed files the review then flagged again.
+        git(self.repo, "checkout", "-q", "-b", "feat/parent")
+        self.write("testCases/refund/helper.ts", "export const a = 1;\n")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-q", "-m", "parent work")
+        git(self.repo, "checkout", "-q", "-b", "feat/child")
+        self.write("testCases/refund/child.spec.ts", "test('c', async () => {});\n")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-q", "-m", "child work")
+        git(self.repo, "checkout", "-q", "feat/parent")
+        self.write("testCases/refund/helper.ts", "export const a = 2;\n")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-q", "-m", "parent fix")
+        fix = git(self.repo, "rev-parse", "--short", "HEAD")
+        git(self.repo, "checkout", "-q", "feat/child")
+
+        result = self.run_discover()
+
+        self.assertIn(
+            f"behind parent: feat/parent has 1 commit(s) not in HEAD (tip {fix}) "
+            "changing testCases/refund/helper.ts",
+            result.stdout,
+        )
+
+    def test_sibling_off_trunk_is_not_a_parent(self):
+        git(self.repo, "checkout", "-q", "-b", "feat/other")
+        self.write("testCases/refund/other.ts", "x\n")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-q", "-m", "other")
+        git(self.repo, "checkout", "-q", "main")
+        git(self.repo, "checkout", "-q", "-b", "feat/mine")
+
+        result = self.run_discover()
+
+        self.assertIn("behind parent: none", result.stdout)
+
     def test_missing_target_exits_two(self):
         result = self.run_discover("nope")
 

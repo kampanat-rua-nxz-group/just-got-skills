@@ -1,5 +1,5 @@
 ---
-name: gcm
+name: "gcm"
 description: Use when the user asks for Conventional Commit wording, wants to commit current changes, needs a commit split, or invokes gcm.
 model: haiku
 ---
@@ -32,6 +32,8 @@ Add body bullets when the change spans multiple files. Enforce:
 - **Blank line** before body and before footer; **subject and type never empty**.
 
 Full rule table (levels, breaking-change syntax) in [`REFERENCE.md`](REFERENCE.md).
+
+Above the commands, show the step 6 result you got: the `check_message.py` output, and the commitlint output or `no commitlint config`. Step 6 is yours to run. Never print the validation command for the user to run instead.
 
 Emit runnable lines only — the `git commit -m` args *are* the message, so don't also print a separate message block. Each `-m` = one paragraph/bullet; use full `git commit -m`, not an alias.
 

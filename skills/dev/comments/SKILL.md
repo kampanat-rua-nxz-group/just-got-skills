@@ -1,5 +1,5 @@
 ---
-name: comments
+name: "comments"
 description: Use when the user asks to pull, fetch or triage PR or Copilot review comments on a branch or pull request.
 model: sonnet
 ---
@@ -27,5 +27,9 @@ Pull every review finding on a pull request, give each a verdict, then fix only 
    - **ignore**: wrong, already fixed, outside this PR, or taste.
 
    The reason states the finding's evidence. A fix the reviewer proposes is a separate claim. Before naming it in the reason, check it against the framework's constraints and the repo's convention: when many existing files already do the flagged thing, find out why first. A suggested fix you have not checked is labelled `inferred`.
+
+   A finding that says a link or page is missing is judged against the built output or the router's page list, never by reading the source the page is generated from. When you read YAML or a similar file for one key, find the exact key and read to its next sibling key. A fixed line window can hand you the previous entry's value.
+
+   Before a reason says a value is not set anywhere, search config dotfiles too: `rg --hidden <name> configs .github .env*`. Plain `rg` skips `.env.stg` and every other dotfile, so an empty result there proves nothing.
 4. **Show the triage and stop.** A table: `# | verdict | file:line | finding | reason`, must fix first. Then wait for the user's pick ("fix 1,3", "fix all must").
-5. **Fix the picked items only.** Run the repo's own checks (from `package.json` scripts or CI config). Done when each picked item is reported with its proof (test output or the changed line), and unpicked items are untouched. Then offer `/gcm`.
+5. **Fix the picked items only.** Run the repo's own checks (from `package.json` scripts or CI config). To run only the affected Playwright specs, read `playwright.config.ts` first: a file path does not narrow a project's `dependencies`, which run in full. When the target project has dependencies and their auth state is already stored, run `rtk proxy npx playwright test --project=<name> --no-deps --reporter=list <paths>`. Done when each picked item is reported with its proof (test output or the changed line), and unpicked items are untouched. Then offer `/gcm`.

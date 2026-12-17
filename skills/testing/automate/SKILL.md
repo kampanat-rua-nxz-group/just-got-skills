@@ -40,5 +40,6 @@ Copy every step of the playbook into the session's task list before you start st
 ## Rules for every run
 
 - Run every Playwright command in the playbooks through `python3 <skill-dir>/scripts/run.py [--cmd "<repo command>"] -- <args>`. It adds the JSON reporter and prints the command, `ran N: passed P, failed F, flaky K, skipped S`, the failure count, and the first error with its trace path. Its exit code is the verdict. With Python 3 missing, run the command directly and read the summary yourself.
+- A file path narrows the target project only. Its `dependencies` in the Playwright config still run in full. Before running a few specs, read the config; when the project has dependencies and their auth state is already stored, pass `--project=<name> --no-deps`.
 - A pass claim carries the command and its summary line from this session. A run that executed 0 tests is a failure.
 - Each expected value comes from the requirement, the API contract or a TestRail case. A value read from code or a live call is `@observed`: invoke `probe` to find it, and it stays `@observed` until its owner confirms it.

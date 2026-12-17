@@ -1,5 +1,5 @@
 ---
-name: lean
+name: "lean"
 description: Use after writing or editing a test scenario, test case, UI/E2E test, or API, integration or contract test, when cleaning comments or lint suppressions in test files, or when the user invokes /lean. A fresh reviewer deletes every comment outside a short keep list and flags code that needs a comment to make sense; this skill fixes the accepted flags, offers checks for claimed constraints, and reports only what a real run proved.
 argument-hint: "[files or diff; default: diff against main]"
 ---
@@ -28,6 +28,8 @@ The caller's files or diff. Otherwise the current diff against the base branch, 
    - Edits outside the scope.
    - Deletions of a comment that meets a keep clause. Restore only with the exact clause and proof inside the scope.
    - `MUST KILL` flags with a wrong reason, or flags on code that is correct as written.
+   - A comment block left as a fragment. Read the comment lines next to each deletion in the review diff (`git diff -U2`).
+   - A deleted comment about our own surprising code with no `MUST KILL` and no reason it is not surprising.
 
    Keep `MUST KILL` flags on our own surprising code, and do not restore those comments. Check that every lint and TypeScript suppression in scope was judged. Before you accept a thin `IMPORTANT` or `do not remove` call, trace its symbol yourself. If a deletion is still ambiguous, leave it deleted. If a kept comment is refuted or still ambiguous, delete it.
 

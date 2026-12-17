@@ -4,7 +4,7 @@ The reviewer reads this file and applies it to the scope the caller names. The r
 
 ## Scope
 
-The files or diff the caller names. Otherwise the current diff against the base branch, default `main`, including uncommitted changes. Judge only comments, suppressions, and test-case notes inside the scope.
+The files or diff the caller names. Otherwise the current diff against the base branch, default `main`, including uncommitted changes. Judge only comments, suppressions, and test-case notes inside the scope. A comment block that the scope touches on any line is judged as one block: keep all of it or delete all of it. Never leave a fragment.
 
 ## Keep list
 
@@ -23,7 +23,7 @@ In a test case in Jira, TestRail, Zephyr, or Notion, the same list applies to st
 
 ## Our own code that surprises the reader
 
-A comment that explains surprising behavior in our test code or product code goes. Mark the exact symbol `MUST KILL` with the fix that makes the behavior plain without prose: rename, extract, add a type, or restructure.
+A comment that explains surprising behavior in our test code or product code goes. Mark the exact symbol `MUST KILL` with the fix that makes the behavior plain without prose: rename, extract, add a type, or restructure. Each such deletion carries a `MUST KILL` or a one-line reason the behavior is not surprising. A deletion with neither fails the report. Not having traced the symbol is not a reason: trace it.
 
 ## Suppressions
 

@@ -23,7 +23,7 @@ This repository contains reusable, runtime-neutral agent skills maintained by Go
 
 The name is the handle a user types after `/`. The description carries the meaning.
 
-1. **Use one lowercase word.** Letters and digits only, no hyphen: `defect`, `impact`, `probe`. The validator enforces this.
+1. **Use lowercase words.** Letters and digits, words joined by single hyphens. Prefer one word: `defect`, `impact`, `probe`. Join words only when one word would be unclear: `resolving-conflicts`. The validator enforces the form.
 2. **Name what the skill hands back or does.**
    - It produces an artifact: use the artifact's noun, such as `defect`, `story`, or `pr`. Do not add a verb such as `create-`, `draft-`, or `to-`.
    - It runs a practice: use the term a QA engineer or developer says out loud, such as `impact`, `probe`, or `scenario`.

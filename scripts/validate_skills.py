@@ -11,7 +11,7 @@ from urllib.parse import unquote
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")
 UNFINISHED_MARKERS = ("TO" + "DO", "implement " + "later", "fill in " + "details")
-SKILL_NAME_RE = re.compile(r"^[a-z][a-z0-9]*$")
+SKILL_NAME_RE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 RESERVED_NAMES_FILE = Path(__file__).with_name("reserved_skill_names.txt")
 SKILL_REFERENCE_RE = re.compile(
     r"\b[Ii]nvoke `([a-z][a-z0-9-]*)`|\bthe `([a-z][a-z0-9-]*)` skill\b"
@@ -107,7 +107,7 @@ def name_convention_errors(skill_file: Path, reserved: set[str]) -> list[str]:
     relative = skill_file.as_posix()
     errors: list[str] = []
     if not SKILL_NAME_RE.match(name):
-        errors.append(f"{relative}: skill name {name!r} is not one lowercase word")
+        errors.append(f"{relative}: skill name {name!r} is not lowercase words joined by single hyphens")
     if name in reserved:
         errors.append(
             f"{relative}: skill name {name!r} is a runtime command or bundled skill"

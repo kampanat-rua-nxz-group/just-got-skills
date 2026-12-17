@@ -46,6 +46,7 @@ ln -s ~/just-got-skills/skills/dev/pr            ~/.claude/skills/pr
 ln -s ~/just-got-skills/skills/dev/story         ~/.claude/skills/story
 ln -s ~/just-got-skills/skills/dev/tldr          ~/.claude/skills/tldr
 ln -s ~/just-got-skills/skills/dev/comments      ~/.claude/skills/comments
+ln -s ~/just-got-skills/skills/dev/resolving-conflicts ~/.claude/skills/resolving-conflicts
 ln -s ~/just-got-skills/skills/dev/ship          ~/.claude/skills/ship
 ln -s ~/just-got-skills/skills/dev/prune         ~/.claude/skills/prune
 ln -s ~/just-got-skills/skills/dev/summary       ~/.claude/skills/summary
@@ -85,6 +86,7 @@ ln -s ~/just-got-skills/skills/dev/brain         ~/.claude/skills/brain
 - **[story](./skills/dev/story/SKILL.md)** — Copy-ready non-defect Jira Stories and Tasks with required requirements fields, testable acceptance criteria, and explicit unresolved questions.
 - **[tldr](./skills/dev/tldr/SKILL.md)** — Summarizes a pull request into a Markdown note in the project's Obsidian vault folder (`prs/`): the change by system part, shortened diffs within 20% of the PR's changed lines, tests checked against their assertions, removed tests, open human review threads, and a QA focus list. Read-only toward GitHub and git; needs `gh`, `jq` and Python 3. `/tldr`.
 - **[comments](./skills/dev/comments/SKILL.md)** — Pulls every review finding on a PR (inline threads, review bodies including Copilot's overview, conversation comments), gives each a must fix, should fix or ignore verdict against the current code, and fixes only the items the user picks. Read-only on GitHub. `/comments`.
+- **[resolving-conflicts](./skills/dev/resolving-conflicts/SKILL.md)** — Resolves a merge or rebase stopped on conflicts: reads why each side changed, resolves every hunk, checks the files that merged cleanly and deletions the later commits still use, runs the project's checks, and prints the `git add` and `--continue` commands for the user. Covers `gh stack` cascades, including the plain-git fallback when a merged base branch was deleted. Never runs git writes. `/resolving-conflicts`.
 - **[ship](./skills/dev/ship/SKILL.md)** — Branch name, `gcm` commit plan and, with `pr`, the `pr` details for the current changes in one pass. Prints commands for the user to run. `/ship [pr] [stacked on #N] [jira KEY-123]`.
 - **[prune](./skills/dev/prune/SKILL.md)** — Deletes local branches already merged into the default branch with `git branch -d`, and lists squash-merged or unmerged leftovers with their unique commits for the user to decide. `/prune`.
 - **[summary](./skills/dev/summary/SKILL.md)** — Turns the current branch into a Slack update for a non-engineer executive: bullets only, under 80 words, plain words, status that says what was not checked. Read-only.
@@ -104,5 +106,7 @@ The first command checks skill packaging, links, references between skills, and 
 ## Credits
 
 `impact` is adapted from the `blast-radius` skill in poteto's [pstack](https://github.com/cursor/plugins/tree/main/pstack), Copyright (c) 2026 Lauren Tan, used under the MIT License. The full notice is in [`skills/testing/impact/LICENSE-pstack.txt`](./skills/testing/impact/LICENSE-pstack.txt), which installs with the skill. The skill-writing and behavior rules in `AGENTS.md` draw on its principles, and the `automate` playbook layout (an ownership line, numbered steps copied into the task list, `skip: <reason>`, a Reply line) follows pstack's `playbooks/`.
+
+`resolving-conflicts` started as the `resolving-merge-conflicts` skill from [mattpocock/skills](https://github.com/mattpocock/skills), which removed it in commit `daa01d8`. The text here is rewritten, and the stack rules and checks are local additions.
 
 `unslop` is copied verbatim from poteto's [noodle](https://github.com/poteto/noodle) at commit `82d2921`, Copyright (c) 2026 Lauren Tan, used under the MIT License. The full notice is in [`skills/dev/unslop/LICENSE-noodle.txt`](./skills/dev/unslop/LICENSE-noodle.txt).

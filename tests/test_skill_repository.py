@@ -102,10 +102,10 @@ class SkillRepositoryValidationTest(unittest.TestCase):
             self.assertIn("unknown skill reference 'missing-skill'", errors)
             self.assertNotIn("'example'", errors)
 
-    def test_reports_multiword_and_reserved_skill_names(self):
+    def test_reports_malformed_and_reserved_skill_names(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for folder in ("two-words", "bug"):
+            for folder in ("two-words", "two--words", "two_words", "Two", "trailing-", "bug"):
                 self.write_skill(
                     root,
                     folder,
@@ -114,12 +114,16 @@ class SkillRepositoryValidationTest(unittest.TestCase):
 
             errors = "\n".join(validate_repository(root))
 
-            self.assertIn("skill name 'two-words' is not one lowercase word", errors)
+            self.assertNotIn("'two-words'", errors)
+            for bad in ("two--words", "two_words", "Two", "trailing-"):
+                self.assertIn(
+                    f"skill name {bad!r} is not lowercase words joined by single hyphens", errors
+                )
             self.assertIn("skill name 'bug' is a runtime command or bundled skill", errors)
 
-    def test_current_repository_has_twenty_discoverable_skills(self):
+    def test_current_repository_has_twenty_one_discoverable_skills(self):
         skill_files = sorted(ROOT.glob("skills/*/*/SKILL.md"))
-        self.assertEqual(20, len(skill_files))
+        self.assertEqual(21, len(skill_files))
 
 
 if __name__ == "__main__":

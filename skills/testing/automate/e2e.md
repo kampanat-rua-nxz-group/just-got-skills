@@ -3,7 +3,7 @@
 **You own the user's journey. The test reads like the behavior it checks.**
 
 1. Run Start from [SKILL.md](SKILL.md).
-2. Load the journey cases with their sources. One `test()` per journey outcome.
+2. Load the journey cases with their sources, from TestRail, the mind map or the `scenarios.json` file that the `scenario` skill writes. One `test()` per journey outcome. A scenario with `type: tbd` or `observed: true` stays out, marked `TBD`. Give each `test()` the annotation `{ type: 'scenario', description: '<id>' }` with the case's ID, so `triage` can find its contract in the report.
 3. Walk the journey on the test environment with a browser before you write, and read the real roles, labels and test IDs from the page. Locators come from the page, not from the source code.
 4. Search before you create. Search for page objects, fixtures and auth setup (`storageState`) that cover this journey. Paste the command and its hits, and reuse what fits.
 5. Write the test with `getByRole`, `getByLabel` or `getByTestId` and web-first assertions such as `await expect(locator).toBeVisible()`. Assert what the user sees or the record the journey creates, not a CSS class or an internal call. Wait on a condition; `waitForTimeout`, `networkidle` and `force: true` hide timing bugs.
@@ -13,4 +13,4 @@
 9. Prove stability: `npx playwright test <spec> --repeat-each=5 --retries=0`, then the whole folder once with the config's worker count. Paste both summaries.
 10. Run Finish from SKILL.md.
 
-**Reply:** journeys automated with their TestRail IDs, the red and green runs from step 8, the repeat-each and folder summaries, trace or screenshot paths, files outside scope, review findings fixed and dismissed, the commit message, and every `skip:` line.
+**Reply:** journeys automated with their TestRail or scenario IDs, the red and green runs from step 8, the repeat-each and folder summaries, trace or screenshot paths, files outside scope, review findings fixed and dismissed, the commit message, and every `skip:` line.

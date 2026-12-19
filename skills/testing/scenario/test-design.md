@@ -13,6 +13,34 @@ Copy these steps into the session's task list before step 1, in this order. A st
 5. Dedupe against step 2. Drop a scenario that an existing case covers, and name that case. Merge scenarios that differ only by a value in the same equivalence class into one case with a data table.
 6. Check each expected result twice. A wrong system response makes it fail, and it names only what a user or caller can observe.
 7. Fill the `TBD` results the system can answer: invoke `probe`. Each stays `@observed` until its owner confirms it.
-8. Hand off. For a mind map, invoke `mindmap`. To automate, invoke `automate`. Create test-management cases only when the user asks.
+8. Hand off. For a mind map, invoke `mindmap`. To automate, first write the [scenario file](#scenario-file), then invoke `automate` with its path. Create test-management cases only when the user asks.
 
 **Reply:** sources with their dates, cases added, cases dropped as duplicates with the existing case ID, open questions, `@observed` values waiting for their owner, and every `skip:` line.
+
+## Scenario file
+
+Save `<feature>-scenarios.json` beside the project's existing test-case files, or at `docs/testcases/` when there are none. It is the contract that `automate` writes tests from and `triage` judges failures against, so keep every scenario's `id` stable: add new IDs, never renumber. Use the test-management case ID as `id` when one exists.
+
+```json
+{
+  "feature": "<feature>",
+  "sources": [{ "name": "<ticket or document>", "updated": "<YYYY-MM-DD>" }],
+  "scenarios": [
+    {
+      "id": "<FEATURE>-<NN>",
+      "title": "<condition and outcome>",
+      "sources": ["<document § section, endpoint and field, or diagram step>"],
+      "type": "explicit | inferred | tbd",
+      "priority": "high | medium | low",
+      "preconditions": "<state and test data>",
+      "steps": ["<action or request>"],
+      "expected": "<what a user or caller observes, or TBD>",
+      "observed": false,
+      "owner": "<who confirms a TBD or observed value>",
+      "covered_by": "<existing case ID, or null>"
+    }
+  ]
+}
+```
+
+`observed: true` marks a value from `probe` that its owner has not confirmed yet.

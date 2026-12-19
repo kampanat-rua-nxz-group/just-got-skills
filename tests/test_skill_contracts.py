@@ -10,6 +10,12 @@ JIRA_STORY_TASK = ROOT / "skills/dev/story/SKILL.md"
 BUG_TICKET = ROOT / "skills/testing/defect/SKILL.md"
 BUG_TICKET_REFERENCE = ROOT / "skills/testing/defect/REFERENCE.md"
 TRIAGE = ROOT / "skills/testing/triage/SKILL.md"
+TEST_DESIGN = ROOT / "skills/testing/scenario/test-design.md"
+AUTOMATE_PLAYBOOKS = (
+    ROOT / "skills/testing/automate/api.md",
+    ROOT / "skills/testing/automate/e2e.md",
+)
+SCENARIO_FIELDS_READ = ('"id"', '"type"', '"expected"', '"observed"')
 USECASE_MAP = ROOT / "skills/testing/mindmap/SKILL.md"
 
 DRAFT_PR_CONTRACT = (
@@ -729,3 +735,29 @@ class RepositoryContractTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScenarioHandoffContractTest(unittest.TestCase):
+    def test_test_design_writes_every_field_the_next_stations_read(self):
+        design = TEST_DESIGN.read_text(encoding="utf-8")
+
+        self.assertIn("scenarios.json", design)
+        for field in SCENARIO_FIELDS_READ:
+            self.assertIn(field, design)
+
+    def test_automate_reads_the_file_and_tags_each_test(self):
+        for playbook in AUTOMATE_PLAYBOOKS:
+            text = playbook.read_text(encoding="utf-8")
+            with self.subTest(playbook=playbook.name):
+                assert_contains_all(text, (
+                    "scenarios.json",
+                    "`type: tbd`",
+                    "`observed: true`",
+                    "{ type: 'scenario', description: '<id>' }",
+                ))
+
+    def test_triage_matches_tests_by_the_same_annotation(self):
+        triage = body(TRIAGE)
+
+        assert_contains_all(triage, ("scenarios.json", "`scenario` annotation", "`id`"))
+

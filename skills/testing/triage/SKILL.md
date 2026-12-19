@@ -12,7 +12,7 @@ Read one test run and decide, for each failing or flaky test, why it failed and 
 
 1. **The run.** Prefer the Playwright JSON report (`--reporter=json`), with the trace, screenshot, and video paths it lists. A JUnit XML or HTML report works; say which fields were missing.
 2. **The change.** The diff that triggered the run: the PR, or the merge base with the base branch through `HEAD`.
-3. **The contract.** What the behavior should be: the test scenarios from the `scenario` skill, the API spec entry for each endpoint, or the story's acceptance criteria. When none is reachable, every verdict that depends on it is `TBD`.
+3. **The contract.** What the behavior should be. First the `scenarios.json` file that the `scenario` skill writes: match each test by its `scenario` annotation in the report to the scenario with that `id`. Otherwise the API spec entry for each endpoint, or the story's acceptance criteria. When none is reachable, every verdict that depends on it is `TBD`.
 
 Ask the user only for an input you cannot find.
 
@@ -53,7 +53,7 @@ Write `triage.json` next to the report:
       "confidence": "high | medium | low",
       "human_gate": true,
       "reason": "<one sentence: the signal that decided it>",
-      "contract": "<file:line or document section, or TBD>",
+      "contract": "<scenarios.json#<id>, file:line or document section, or TBD>",
       "evidence": { "error": "<verbatim>", "trace": "<path>", "screenshot": "<path>", "step": "<failing action>" },
       "next": "defect | automate | automate:flaky | env-owner | human"
     }

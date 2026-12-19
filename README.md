@@ -41,6 +41,7 @@ ln -s ~/just-got-skills/skills/testing/defect    ~/.claude/skills/defect
 ln -s ~/just-got-skills/skills/testing/impact    ~/.claude/skills/impact
 ln -s ~/just-got-skills/skills/testing/automate  ~/.claude/skills/automate
 ln -s ~/just-got-skills/skills/testing/lean      ~/.claude/skills/lean
+ln -s ~/just-got-skills/skills/testing/triage    ~/.claude/skills/triage
 ln -s ~/just-got-skills/skills/dev/gcm           ~/.claude/skills/gcm
 ln -s ~/just-got-skills/skills/dev/pr            ~/.claude/skills/pr
 ln -s ~/just-got-skills/skills/dev/story         ~/.claude/skills/story
@@ -78,6 +79,7 @@ ln -s ~/just-got-skills/skills/dev/brain         ~/.claude/skills/brain
 - **[impact](./skills/testing/impact/SKILL.md)** — What a change, PR, or diff can break outside its own lines. Names the one fact the change is safe because of and proves it by running real code, rates confirmed risks with `file:line`, lists what was cleared, and turns risks into regression checks. Read-only toward the project. `/impact`.
 - **[automate](./skills/testing/automate/SKILL.md)** — Write or fix Playwright + TypeScript tests from a playbook: API, E2E, or a flaky test. Copies the steps into the task list, searches before creating a helper or fixture, breaks each new assertion to see it fail, proves stability with `--repeat-each`, and hands the diff to an independent `copigot` review. Never runs git writes. `/automate`.
 - **[lean](./skills/testing/lean/SKILL.md)** — Cleans comments out of test code and test cases. A fresh reviewer deletes every comment outside a short keep list (license, external-system limits, ticket links, skip reasons, exported contracts) and flags code that needs a comment as `MUST KILL`; the skill checks the review, fixes accepted flags in scope, offers a test, schema or config check for each claimed constraint, and reports only what a real run proved. Adapted from pstack's `no-comments` and Comment Sicko. `/lean`.
+- **[triage](./skills/testing/triage/SKILL.md)** — Sorts a failed Playwright run: classifies each failing or flaky test as a product bug, test defect, flaky test, or environment/data issue, decides against the contract rather than the code, sends low-confidence and money, permission or auth cases to a human, and routes each result to `defect`, `automate`, or the environment owner. Writes `triage.json` and a PR summary. Never edits or re-runs tests, or files tickets. `/triage`.
 
 ### Dev
 

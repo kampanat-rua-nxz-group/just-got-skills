@@ -9,6 +9,7 @@ GCM_REFERENCE = ROOT / "skills/dev/gcm/REFERENCE.md"
 JIRA_STORY_TASK = ROOT / "skills/dev/story/SKILL.md"
 BUG_TICKET = ROOT / "skills/testing/defect/SKILL.md"
 BUG_TICKET_REFERENCE = ROOT / "skills/testing/defect/REFERENCE.md"
+TRIAGE = ROOT / "skills/testing/triage/SKILL.md"
 USECASE_MAP = ROOT / "skills/testing/mindmap/SKILL.md"
 
 DRAFT_PR_CONTRACT = (
@@ -54,7 +55,7 @@ GCM_INTERACTIVE_STAGING_CONTRACT = (
 BUG_TICKET_DESCRIPTION = (
     "Use when the user wants to document or file a defect from QA evidence "
     "such as text, screenshots, API responses, DevTools output, automation "
-    "failures, or production monitoring."
+    "failures, triage results, or production monitoring."
 )
 
 BUG_TICKET_SECTIONS = (
@@ -72,6 +73,16 @@ BUG_TICKET_SECTIONS = (
 
 BUG_TICKET_STOP_GUARD = (
     "Flaky / selector / test-data / stale-assertion failures are test fixes — say so and stop",
+)
+
+TRIAGE_HANDOFF_FIELDS = (
+    "triage.json",
+    "`category`",
+    "`product_bug`",
+    "`human_gate: true`",
+    "`tests`",
+    "`evidence`",
+    "`contract`",
 )
 
 BUG_TICKET_REFERENCE_CONTRACT = (
@@ -280,6 +291,18 @@ class BugTicketContractTest(unittest.TestCase):
 
     def test_entrypoint_links_each_routed_reference_section(self):
         assert_contains_all(body(BUG_TICKET), BUG_TICKET_REFERENCE_LINKS)
+
+    def test_reads_the_triage_handoff_and_still_confirms(self):
+        entrypoint = body(BUG_TICKET)
+
+        assert_contains_all(entrypoint, TRIAGE_HANDOFF_FIELDS)
+        self.assertIn("confirm it through Step 0a", entrypoint)
+
+    def test_triage_writes_every_field_defect_reads(self):
+        triage = body(TRIAGE)
+
+        for field in ("triage.json", '"category"', "product_bug", '"human_gate"', '"tests"', '"evidence"', '"contract"'):
+            self.assertIn(field, triage)
 
 
 class UsecaseMapContractTest(unittest.TestCase):

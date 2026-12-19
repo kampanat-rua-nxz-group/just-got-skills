@@ -1,6 +1,6 @@
 ---
 name: "defect"
-description: Use when the user wants to document or file a defect from QA evidence such as text, screenshots, API responses, DevTools output, automation failures, or production monitoring.
+description: Use when the user wants to document or file a defect from QA evidence such as text, screenshots, API responses, DevTools output, automation failures, triage results, or production monitoring.
 model: sonnet
 ---
 
@@ -14,6 +14,7 @@ Produce a developer-ready English Jira bug ticket that a developer can reproduce
 
 - Text, screenshot, API response, DevTools output, or manual note: evidence is available; continue to Step 1.
 - Local automation test failure: confirm it through Step 0a before drafting.
+- `triage.json` from the `triage` skill: draft one ticket per result whose `category` is `product_bug`. Skip a result with `human_gate: true` until the user says a person approved it. Start from its `tests`, `evidence`, and `contract`, then confirm it through Step 0a: triage reads the report and does not re-run tests. List every skipped result and every other category in one line each, and draft none of them.
 
 **Step 0a — Confirm an automation-sourced defect:**
 

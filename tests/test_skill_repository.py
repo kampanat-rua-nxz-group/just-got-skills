@@ -121,9 +121,9 @@ class SkillRepositoryValidationTest(unittest.TestCase):
                 )
             self.assertIn("skill name 'bug' is a runtime command or bundled skill", errors)
 
-    def test_current_repository_has_twenty_one_discoverable_skills(self):
+    def test_current_repository_has_twenty_two_discoverable_skills(self):
         skill_files = sorted(ROOT.glob("skills/*/*/SKILL.md"))
-        self.assertEqual(21, len(skill_files))
+        self.assertEqual(22, len(skill_files))
 
 
 if __name__ == "__main__":

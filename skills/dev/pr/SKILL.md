@@ -40,10 +40,16 @@ Start with one command from the repo root: `python3 <skill-dir>/scripts/gather.p
      - `## Scope` — the folders the branch covers, what it leaves alone, and each changed file outside those folders with its reason, or `none`.
      - `## QA focus` — what a reviewer checks first, with `file:line`.
      - `## Blast Radius` — shared code the branch touches and what imports it, or `none` when the branch only adds files.
-     - `## Verification` — checklist (`- [ ]`) of the repo's real commands from step 5, each with its result once step 8 runs it.
+     - `## Verification` — checklist (`- [ ]`) of the repo's real commands from step 5, each with its result once step 8 runs it. When the branch adds Playwright tests, include the run with its summary and the `--repeat-each=5 --retries=0` run with its summary.
      - Add `## Links` only when the branch name, the commits or the user give a ticket key or test-case IDs; list each.
 
 8. **Verify the checklists.** Before showing the draft, check every checklist item in the body: the `## Verification` items and any checklist from the repo template. Run each item that a local, read-only command can check, from the repo root. Tick `- [x]` only when the command ran in this session and its output shows a pass. Read the output, not only the exit code: a secret scan that hits only docs quoting the scan command exits as a failure and reads as a pass, so word that ticked item to say what the pass means. Leave `- [ ]` on every item you did not run: ones that need an app or a deployed environment, and commands that write files or change git state. A failed check stays `- [ ]` and goes to the user with its output. A reason for leaving an item unticked is a claim and needs evidence: it is either one of the rules above (writes files, needs an app or a deployed environment) or a fact checked in this session, such as `ls e2e/configs` before saying env files are missing. A local suite that writes only report output such as `test-results/` is runnable, so run it. When a suite fails, read its first error and any web server log, and check the repo's AGENTS.md for known rerun quirks, before reporting it. Never show the draft before this step ends. Complete this step when every checklist item is either ticked with run evidence or unticked with a stated reason.
+
+   **Then check the body against the diff.** Save the draft to a temporary file outside the repo and run `python3 <skill-dir>/scripts/check_body.py --base <base> --allow <folder> <body file>`, with one `--allow` per folder under `In:` in `## Scope`. Fix the body and run it again until only missing run evidence is left:
+      - `not named in ## Scope: <file>` → name the file with its reason. Never widen `--allow` to hide it.
+      - `Run result: missing` or `Repeat-each: missing` → copy the command and its summary line from a run in this session or one the user pasted. With no such run, write `not run` and the reason in the body. Never write a count you did not see.
+      - `Repeat-each: not clean` → keep the real counts in the body and report the failing test.
+      Complete this step when the script prints `Ready: yes`, or when each line still open goes into the output as `Not ready to merge:`.
 
 ## Output format
 
@@ -52,7 +58,7 @@ Output the PR details, not a `gh pr create` command. The user pastes each field 
 1. A details list, one line each: `Base: <detected base>`, `Head: <branch>`, `Draft: yes` (only when the user asked for a draft), `Assignee: me` (omit only if the user said not to), `Reviewers: <logins the user named, or none>`, `Behind base: <step 3 result>`. For a stacked PR, add `Stacked on: #<n>`.
 2. The title, alone in a fenced block with no language tag. Name the field on the line above the block ("Title").
 3. The body, alone in a fenced block with no language tag, after a line naming the field ("Description"). Make the fence longer than any backtick run inside the body (use four backticks when the body holds a code fence). The body follows the template chosen in step 4. Checklist items carry the state step 8 left them in.
-4. A verification note after the blocks: one line per unticked checklist item, starting `Not verified:` and naming the reason, and one line per failed check with its output. Write `All checklist items verified` when none apply. Nothing else.
+4. A verification note after the blocks: one line per unticked checklist item, starting `Not verified:` and naming the reason, and one line per failed check with its output. When the body check ended with `Ready: no`, put one line per open item first, starting `Not ready to merge:`, with the command that closes it, such as the `--repeat-each=5 --retries=0` run. Write `All checklist items verified` when none apply. Nothing else.
 
 Skill-template example:
 

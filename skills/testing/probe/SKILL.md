@@ -38,6 +38,7 @@ What you find is **observed behavior**, not a requirement. The system may be wro
    - Keep probe scripts in a scratch directory. Never commit them.
 5. **Report, then update.** Present the results table. Then update the artifact the cases came from:
    - **Outline:** replace each resolved `TBD` leaf with the observed value. Change the fork's `@TBD` to `@observed`. Add an Open Questions / Notes entry for each change with the source (`file:line` and commit, or environment and date) and "confirm with <owner>". If the outline came from the `mindmap` skill, rerun its check and render steps.
+   - **`scenarios.json`:** set the case's `expected` to the observed value and `observed` to `true`. When the file says `work: behavior-preserving` and the value comes from the version before the change, follow the `scenario` skill's rule for that work instead. Otherwise keep the scenario's `type` and `sources`, and put the value's source in the report. After the owner confirms, invoke `scenario` to record the answer.
    - **Automation spec:** update an expected assertion only when the user asked you to prepare the automation. Mark each such assertion with the repo's tag convention, or a one-line `// observed:` comment with its source when the repo has none.
    - Leave a case `TBD` when neither source settles it, and say what would settle it.
 

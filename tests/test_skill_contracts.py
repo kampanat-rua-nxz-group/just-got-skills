@@ -788,6 +788,38 @@ class ScenarioHandoffContractTest(unittest.TestCase):
         assert_contains_all(triage, ("scenarios.json", "`case` annotation", "`id`"))
 
 
+class MindmapStationContractTest(unittest.TestCase):
+    def test_scenario_hands_off_to_mindmap_before_automate(self):
+        design = TEST_DESIGN.read_text(encoding="utf-8")
+        handoff = design.split("8. Hand off.", 1)[1].split("\n", 1)[0]
+
+        self.assertLess(handoff.index("[scenario file](#scenario-file)"), handoff.index("invoke `mindmap`"))
+        self.assertLess(handoff.index("invoke `mindmap`"), handoff.index("invoke `automate`"))
+        self.assertIn("After the user approves the map", handoff)
+
+    def test_mindmap_draws_cases_from_the_scenario_file(self):
+        section = body(USECASE_MAP).split("## From a scenario file", 1)[1].split("\n## ", 1)[0]
+
+        assert_contains_all(section, (
+            "`scenarios.json` stays the source of truth",
+            "`@<case id>`",
+            "every case `id` appears exactly once",
+            "invoke `scenario`",
+            "Do not start it before the user approves the map.",
+        ))
+
+    def test_clinic_places_the_map_between_test_design_and_automation(self):
+        entrypoint = body(CLINIC)
+        rows = [entrypoint.index(f"| {name} — ") for name in ("Test design", "Mind map", "Automation")]
+
+        self.assertEqual(rows, sorted(rows))
+        assert_contains_all(entrypoint, (
+            "`<feature>-usecase-map.md`",
+            "**Mind map:**",
+            "older than `scenarios.json`",
+        ))
+
+
 class ClinicContractTest(unittest.TestCase):
     def test_clinic_stays_read_only(self):
         entrypoint = body(CLINIC)

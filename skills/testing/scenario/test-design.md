@@ -13,7 +13,7 @@ Copy these steps into the session's task list before step 1, in this order. A st
 5. Dedupe against step 2. Drop a scenario that an existing case covers, and name that case. Then split each remaining scenario into test cases by [Case design](#case-design): one case per equivalence class, boundary, state, or rule combination, each with its own data and expected result.
 6. Check each case's expected result twice. A wrong system response makes it fail, and it names only what a user or caller can observe.
 7. Fill the `TBD` results the system can answer: invoke `probe`. Each stays `@observed` until its owner confirms it.
-8. Hand off. For a mind map, invoke `mindmap`. To automate, first write the [scenario file](#scenario-file), then invoke `automate` with its path. Create test-management cases only when the user asks.
+8. Hand off. Write the [scenario file](#scenario-file), then invoke `mindmap` with its path so the user can review the cases as a map. After the user approves the map, invoke `automate` with the scenario file's path. Create test-management cases only when the user asks.
 
 **Reply:** sources with their dates, cases added, cases dropped as duplicates with the existing case ID, open questions, `@observed` values waiting for their owner, and every `skip:` line.
 
@@ -68,6 +68,7 @@ Use when the user brings an owner's answer or a changed document. Change only th
 3. Set the case's `expected` to the confirmed value and `observed` to `false`. When the owner rejects an observed value, write the value they gave, or `TBD` when they gave none.
 4. Set the scenario's `type` to `explicit` when its rule is now stated by a source its `basis` allows. A case the answer does not cover keeps its `TBD` or `observed: true`.
 5. Search the specs for each changed case `id`. When a test exists and its expected value changed, name it and offer `automate`.
+6. When the feature has a mind map, invoke `mindmap` to redraw the changed cases.
 
 **Reply:** each changed case with its old and new `expected`, the source added, and the items still open. Recording an answer does not pass Gate 1; the user does.
 

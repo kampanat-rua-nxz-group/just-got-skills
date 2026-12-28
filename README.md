@@ -94,7 +94,7 @@ ln -s ~/just-got-skills/skills/dev/brain         ~/.claude/skills/brain
 - **[summary](./skills/dev/summary/SKILL.md)** — Turns the current branch into a Slack update for a non-engineer executive: bullets only, under 80 words, plain words, status that says what was not checked. Read-only.
 - **[weekly](./skills/dev/weekly/SKILL.md)** — Drafts the weekly team progress note in the vault from merged and open PRs, daily logs and plan status, and leaves the lead's risk and people headings blank. `/weekly [YYYY-MM-DD..YYYY-MM-DD]`.
 - **[unslop](./skills/dev/unslop/SKILL.md)** — Removes AI writing patterns from prose and adds a human voice. Vendored from poteto's noodle.
-- **[brain](./skills/dev/brain/SKILL.md)** — Claude Code only. Runs a big job with Fable as the planner and the `opus-builder`, `sonnet-checker` and `haiku-worker` subagents as the hands. Needs those agents in `~/.claude/agents/`. `/brain`.
+- **[brain](./skills/dev/brain/SKILL.md)** — Claude Code only. Runs a big job with Opus as the planner and the `sonnet-builder`, `opus-builder`, `sonnet-checker`, `haiku-worker` and `automation-qa-reviewer` subagents as the hands. Needs those agents in `~/.claude/agents/`. `/brain`.
 
 ## Validate
 

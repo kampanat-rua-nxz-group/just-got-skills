@@ -10,12 +10,17 @@ JIRA_STORY_TASK = ROOT / "skills/dev/story/SKILL.md"
 BUG_TICKET = ROOT / "skills/testing/defect/SKILL.md"
 BUG_TICKET_REFERENCE = ROOT / "skills/testing/defect/REFERENCE.md"
 TRIAGE = ROOT / "skills/testing/triage/SKILL.md"
+PROBE = ROOT / "skills/testing/probe/SKILL.md"
+CLINIC = ROOT / "skills/testing/clinic/SKILL.md"
+SCENARIO = ROOT / "skills/testing/scenario/SKILL.md"
 TEST_DESIGN = ROOT / "skills/testing/scenario/test-design.md"
 AUTOMATE_PLAYBOOKS = (
     ROOT / "skills/testing/automate/api.md",
     ROOT / "skills/testing/automate/e2e.md",
 )
-SCENARIO_FIELDS_READ = ('"id"', '"type"', '"expected"', '"observed"')
+AUTOMATE_CASES = ROOT / "skills/testing/automate/cases.md"
+AUTOMATE_CHECKS = ROOT / "skills/testing/automate/checks.md"
+SCENARIO_FIELDS_READ = ('"id"', '"type"', '"cases"', '"expected"', '"observed"')
 USECASE_MAP = ROOT / "skills/testing/mindmap/SKILL.md"
 
 DRAFT_PR_CONTRACT = (
@@ -640,6 +645,28 @@ class AutomateContractTest(unittest.TestCase):
                 )]
                 self.assertEqual(steps, sorted(steps))
 
+    def test_cases_are_selected_with_success_first_and_deduplicated(self):
+        text = AUTOMATE_CASES.read_text(encoding="utf-8")
+        assert_contains_all(text, (
+            "## Select", "## Deduplicate", "## Record",
+            "at least one success case",
+            "resolved request",
+            '`"Bearer "`',
+        ))
+
+    def test_checks_cover_every_expected_claim_and_the_saved_data(self):
+        text = AUTOMATE_CHECKS.read_text(encoding="utf-8")
+        assert_contains_all(text, (
+            "each claim in the case's `expected` and in its scenario",
+            "A status code alone is never enough",
+            "Read the data back",
+            "would still pass",
+        ))
+
+    def test_path_defaults_may_be_added_but_no_secret(self):
+        entrypoint = body(self.SKILL)
+        assert_contains_all(entrypoint, ("`.env.defaults`", "<NAME>_PATH", "Never add a secret"))
+
     def test_flaky_playbook_fixes_the_cause_not_the_timing(self):
         text = self.playbook("flaky.md")
         assert_contains_all(text, (
@@ -680,6 +707,28 @@ class ImpactContractTest(unittest.TestCase):
         ))
 
 
+class GroomingContractTest(unittest.TestCase):
+    SKILL = ROOT / "skills/testing/grooming/SKILL.md"
+
+    def test_description_is_trigger_focused(self):
+        description = frontmatter(self.SKILL)["description"]
+        self.assertTrue(description.startswith("Use when"))
+        self.assertIn("/grooming", description)
+
+    def test_brief_covers_task_and_design_and_stays_read_only(self):
+        assert_contains_all(body(self.SKILL), (
+            "Read-only: edit no file, ticket, or design.",
+            "**Task**", "**How it works**", "**Design decisions**",
+            "**Task against design**", "**Unclear spots**", "**Not read**",
+        ))
+
+    def test_waits_for_the_user_before_questions(self):
+        assert_contains_all(body(self.SKILL), (
+            "invoke `questions`",
+            "Do not start it before the user answers.",
+        ))
+
+
 class QuestionsContractTest(unittest.TestCase):
     SKILL = ROOT / "skills/testing/questions/SKILL.md"
 
@@ -697,7 +746,6 @@ class QuestionsContractTest(unittest.TestCase):
             "**Where:**", "**Quote:**", "**Why it matters:**", "**Options:**", "**Ask:**",
             "**Checked and complete**",
             "**Not reviewed**",
-            "Stay read-only.",
         ))
         ranks = ("**Blocking**", "**Important**", "**Minor**")
         positions = [entrypoint.index(rank) for rank in ranks]
@@ -715,6 +763,7 @@ class RepositoryContractTest(unittest.TestCase):
         "[story](./skills/dev/story/SKILL.md)",
         "[impact](./skills/testing/impact/SKILL.md)",
         "[probe](./skills/testing/probe/SKILL.md)",
+        "[grooming](./skills/testing/grooming/SKILL.md)",
         "[questions](./skills/testing/questions/SKILL.md)",
         "[automate](./skills/testing/automate/SKILL.md)",
     )
@@ -745,19 +794,200 @@ class ScenarioHandoffContractTest(unittest.TestCase):
         for field in SCENARIO_FIELDS_READ:
             self.assertIn(field, design)
 
-    def test_automate_reads_the_file_and_tags_each_test(self):
+    def test_automate_reads_the_file_and_keeps_case_ids_out_of_the_specs(self):
         for playbook in AUTOMATE_PLAYBOOKS:
             text = playbook.read_text(encoding="utf-8")
             with self.subTest(playbook=playbook.name):
                 assert_contains_all(text, (
-                    "scenarios.json",
-                    "`type: tbd`",
-                    "`observed: true`",
-                    "{ type: 'scenario', description: '<id>' }",
+                    "](cases.md)", "](checks.md)",
+                    "one `test()` per case" if playbook.name == "api.md" else "one case in `scenarios.json`",
                 ))
+                self.assertNotIn("type: 'case'", text)
+        assert_contains_all(AUTOMATE_CASES.read_text(encoding="utf-8"), (
+            "scenarios.json", "not `explicit`", "`observed: true`",
+            "`<feature>-coverage.json`", "Case IDs stay out of the specs",
+        ))
 
-    def test_triage_matches_tests_by_the_same_annotation(self):
-        triage = body(TRIAGE)
+    def test_later_stations_find_tests_through_the_coverage_file(self):
+        for path in (TRIAGE, CLINIC, TEST_DESIGN):
+            with self.subTest(path=path.name, folder=path.parent.name):
+                text = path.read_text(encoding="utf-8")
+                self.assertIn("-coverage.json", text)
+                self.assertNotIn("`case` annotation", text)
+                self.assertNotIn("type: 'case'", text)
 
-        assert_contains_all(triage, ("scenarios.json", "`scenario` annotation", "`id`"))
+
+class MindmapStationContractTest(unittest.TestCase):
+    def test_scenario_hands_off_to_mindmap_before_automate(self):
+        design = TEST_DESIGN.read_text(encoding="utf-8")
+        handoff = design.split("8. Hand off.", 1)[1].split("\n", 1)[0]
+
+        self.assertLess(handoff.index("[scenario file](#scenario-file)"), handoff.index("invoke `mindmap`"))
+        self.assertLess(handoff.index("invoke `mindmap`"), handoff.index("invoke `automate`"))
+        self.assertIn("After the user approves the map", handoff)
+
+    def test_mindmap_draws_cases_from_the_scenario_file(self):
+        section = body(USECASE_MAP).split("## From a scenario file", 1)[1].split("\n## ", 1)[0]
+
+        assert_contains_all(section, (
+            "`scenarios.json` stays the source of truth",
+            "`@<case id>`",
+            "every case `id` appears exactly once",
+            "invoke `scenario`",
+            "Do not start it before the user approves the map.",
+        ))
+
+    def test_clinic_places_the_map_between_test_design_and_automation(self):
+        entrypoint = body(CLINIC)
+        rows = [entrypoint.index(f"| {name} — ") for name in ("Test design", "Mind map", "Automation")]
+
+        self.assertEqual(rows, sorted(rows))
+        assert_contains_all(entrypoint, (
+            "`<feature>-usecase-map.md`",
+            "**Mind map:**",
+            "older than `scenarios.json`",
+        ))
+
+
+class ClinicContractTest(unittest.TestCase):
+    def test_clinic_stays_read_only(self):
+        entrypoint = body(CLINIC)
+
+        self.assertIn(
+            "Read-only: do not run a station, edit a file, commit, push, or open a pull request.",
+            entrypoint,
+        )
+        self.assertIn("A gate is passed only when the user says so in this conversation.", entrypoint)
+
+    def test_clinic_reads_the_files_each_station_writes(self):
+        entrypoint = body(CLINIC)
+
+        assert_contains_all(entrypoint, (
+            "scenarios.json",
+            "`observed: true`",
+            "`<feature>-coverage.json`",
+            "triage.json",
+            "`human_gate: true`",
+        ))
+
+    def test_gate_one_waits_for_the_user_and_lists_inferred_scenarios(self):
+        assert_contains_all(body(CLINIC), (
+            "**Gate 1** waits until the user approves the scenario file in this conversation",
+            "any scenario that is `inferred` or `tbd`",
+        ))
+
+    def test_stations_without_a_file_are_unknown(self):
+        assert_contains_all(body(CLINIC), (
+            "Spec review and Defect answer in chat and leave no file.",
+            "`unknown (leaves no file)`",
+        ))
+
+    def test_uncommitted_changes_make_a_report_stale(self):
+        assert_contains_all(body(CLINIC), (
+            "changed after it, committed or not",
+            "-newer <report>",
+            "`git status --porcelain`",
+        ))
+
+
+class DefectSourceContractTest(unittest.TestCase):
+    def test_defect_cites_the_source_that_owns_the_expected_result(self):
+        assert_contains_all(body(BUG_TICKET), (
+            "find the source that owns the expected behavior",
+            "the requirement or the product owner's confirmation. Do not require an API contract for it",
+            "the endpoint's API contract",
+            "follow its scenario's `sources`",
+            "the expected result is `TBD` with its owner",
+        ))
+
+
+class ConfirmedAnswerContractTest(unittest.TestCase):
+    def test_scenario_owns_recording_a_confirmed_answer(self):
+        self.assertIn("(test-design.md#record-a-confirmed-answer)", body(SCENARIO))
+        design = TEST_DESIGN.read_text(encoding="utf-8")
+        section = design.split("## Record a confirmed answer", 1)[1].split("\n## ", 1)[0]
+
+        assert_contains_all(section, (
+            "A business value needs the product owner or a requirement.",
+            "kind `confirmation`",
+            "`observed` to `false`",
+            "Recording an answer does not pass Gate 1",
+        ))
+
+    def test_probe_and_clinic_route_answers_to_scenario(self):
+        for path in (PROBE, CLINIC):
+            with self.subTest(skill=path.parent.name):
+                self.assertIn("invoke `scenario` to record the answer", body(path))
+        self.assertIn("`observed` to `true`", body(PROBE))
+
+
+class TriageFileLocationContractTest(unittest.TestCase):
+    def test_triage_file_stays_out_of_the_playwright_output_folder(self):
+        assert_contains_all(body(TRIAGE), (
+            "Write `triage.json` beside the `scenarios.json` file",
+            "Never write it inside Playwright's `outputDir`",
+        ))
+
+    def test_readers_look_where_triage_writes(self):
+        self.assertIn("beside `scenarios.json` or in `docs/testcases/`", body(BUG_TICKET))
+        self.assertIn("read the `triage.json` beside `scenarios.json`", body(CLINIC))
+
+    def test_defect_rerun_keeps_the_triaged_evidence(self):
+        self.assertIn("`--output=<scratch folder> --reporter=line`", body(BUG_TICKET))
+
+
+class ExpectedResultSourceContractTest(unittest.TestCase):
+    def test_scenario_requires_a_requirement_for_business_values(self):
+        entrypoint = body(SCENARIO)
+
+        assert_contains_all(entrypoint, (
+            "A business value",
+            "needs a requirement or the product owner's confirmation",
+            "a technical design alone does not settle it",
+        ))
+
+    def test_scenario_file_records_basis_and_source_kind(self):
+        design = TEST_DESIGN.read_text(encoding="utf-8")
+
+        assert_contains_all(design, (
+            '"basis": "business | technical"',
+            '"kind": "requirement | design | confirmation | current-behavior"',
+            "A scenario with `basis: business` is `explicit` only when",
+        ))
+
+    def test_behavior_preserving_work_uses_current_behavior(self):
+        design = TEST_DESIGN.read_text(encoding="utf-8")
+
+        self.assertIn('"work": "behavior-change | behavior-preserving"', design)
+        self.assertIn("capture each value from the version before the change", design)
+        self.assertIn("current behavior is its contract, business values included", body(SCENARIO))
+        for path in (CLINIC, PROBE, ROOT / "skills/testing/automate/SKILL.md"):
+            with self.subTest(skill=path.parent.name):
+                self.assertIn("`work: behavior-preserving`", body(path))
+
+    def test_clinic_holds_gate_one_for_unsourced_business_values(self):
+        self.assertIn("`basis: business` with no source of kind `requirement` or `confirmation`", body(CLINIC))
+
+
+class CaseDesignContractTest(unittest.TestCase):
+    def test_scenario_file_separates_scenarios_from_cases(self):
+        design = TEST_DESIGN.read_text(encoding="utf-8")
+
+        assert_contains_all(design, (
+            "a **scenario** says what to test",
+            "its **cases** say how",
+            '"cases": [',
+            '"technique": "equivalence | boundary | state | decision | role | error"',
+            "A case is ready to automate only when",
+        ))
+
+    def test_case_design_never_fills_gaps_with_assumptions(self):
+        design = TEST_DESIGN.read_text(encoding="utf-8")
+
+        assert_contains_all(design, (
+            "## Case design",
+            "never fill it with an assumption",
+            "a case at the limit, just below, and just above",
+            "every key input has at least one negative case",
+        ))
 

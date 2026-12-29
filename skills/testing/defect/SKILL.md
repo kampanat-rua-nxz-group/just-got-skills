@@ -14,15 +14,21 @@ Produce a developer-ready English Jira bug ticket that a developer can reproduce
 
 - Text, screenshot, API response, DevTools output, or manual note: evidence is available; continue to Step 1.
 - Local automation test failure: confirm it through Step 0a before drafting.
-- `triage.json` from the `triage` skill: draft one ticket per result whose `category` is `product_bug`. Skip a result with `human_gate: true` until the user says a person approved it. Start from its `tests`, `evidence`, and `contract`, then confirm it through Step 0a: triage reads the report and does not re-run tests. List every skipped result and every other category in one line each, and draft none of them.
+- `triage.json` from the `triage` skill, beside `scenarios.json` or in `docs/testcases/`: draft one ticket per result whose `category` is `product_bug`. Skip a result with `human_gate: true` until the user says a person approved it. Start from its `tests`, `evidence`, and `contract`, then confirm it through Step 0a: triage reads the report and does not re-run tests. List every skipped result and every other category in one line each, and draft none of them.
 
 **Step 0a — Confirm an automation-sourced defect:**
 
 Reproduce the failure yourself before drafting:
 
-1. Run the failing test and capture the actual error or stack verbatim.
+1. Run the failing test and capture the actual error or stack verbatim. For a Playwright test, add `--output=<scratch folder> --reporter=line`, so the run does not delete or overwrite the report, traces and screenshots of the triaged run.
 2. Record whether it is deterministic or intermittent; include the observed rate in Frequency.
-3. Localize the failure to product code or test code. Before calling it a product defect, find the endpoint's API contract (the API spec entry for that endpoint) and quote the line that defines the expected behavior. A design or storage document says what is stored, not what the endpoint returns, and a default or filter in the contract can hide valid rows on purpose.
+3. Localize the failure to product code or test code. Before calling it a product defect, find the source that owns the expected behavior and quote the line that defines it:
+   - **From `scenarios.json#<case id>`:** open that case, then follow its scenario's `sources` to the document. The JSON file points to the source; it is not the source.
+   - **Business value**, such as an amount, fee, limit, rounding, state, or who may act: the requirement or the product owner's confirmation. Do not require an API contract for it, and a technical design alone does not settle it.
+   - **Technical value**, such as a status code, schema, default, filter, or error format: the endpoint's API contract, or the technical design when it defines the response. A storage document says what is stored, not what the endpoint returns, and a default or filter in the contract can hide valid rows on purpose.
+   - **`work: behavior-preserving` in `scenarios.json`:** the behavior of the version before the change, named by version or commit.
+
+   When two sources disagree or none defines the behavior, the expected result is `TBD` with its owner. Say so and stop: invoke `questions`.
 
 Continue only with a confirmed product defect. Flaky / selector / test-data / stale-assertion failures are test fixes — say so and stop. Use [Automation-sourced Bugs](REFERENCE.md#automation-sourced-bugs--triage-before-filing) for the triage table and confirmation criteria.
 
@@ -44,7 +50,7 @@ Continue only with a confirmed product defect. Flaky / selector / test-data / st
 
 4. **Steps to Reproduce** — numbered steps that anyone can follow with zero prior context.
 
-5. **Expected Result** — state the expected behavior and relevant field names or endpoints. For an API behavior, cite the endpoint contract it comes from, not a design or storage document.
+5. **Expected Result** — state the expected behavior and relevant field names or endpoints. Cite the source that owns it, as found in Step 0a: the requirement or confirmation for a business value, the endpoint contract for a technical one. Name the document and section, not only a `scenarios.json` ID.
 
 6. **Actual Result** — include exact errors, observed API calls, and silent failures.
 

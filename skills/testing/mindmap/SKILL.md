@@ -10,7 +10,7 @@ Turn feature requirements into a QA use-case mind map: the agent writes a Markdo
 
 ## Workflow
 
-1. **Gather context** — read the feature description, user story, acceptance criteria, spec, and design doc, including error codes, messages, and limits. Ask only when ambiguity prevents mapping; handle undocumented values as described below.
+1. **Gather context** — when the input is a `scenarios.json` file, follow [From a scenario file](#from-a-scenario-file) as well. Read the feature description, user story, acceptance criteria, spec, and design doc, including error codes, messages, and limits. Ask only when ambiguity prevents mapping; handle undocumented values as described below.
 2. **Build the map** using the taxonomy below. Put expected-result leaves under each sample input/data test; bold scenario conditions that need attention in the Markdown outline.
 3. **Review coverage** and populate Coverage Gaps from the completed trees. Before saving, check each Business Scenarios and Journey tree against the nesting rule in section 2: no `continue` leaf, no run of gate siblings at one indent, and every gate's passing branch contains the next gate. Also check Journeys: none runs deeper than about 10 levels, a long one is split by phase and numbered, each piece ends on a pointer to the next, and each piece is itself a chain, not one gate over a flat list of outcomes. Fix any tree that fails.
 4. **Save the outline.** First search for existing maps (`*-usecase-map.md`) in the project and its notes. If they exist, save beside them and follow their naming and folder layout. Otherwise save as plain Markdown at `docs/testcases/<feature>-usecase-map.md` in the project repo, create the directory if needed, and omit frontmatter. Then run `python3 <skill-dir>/scripts/md2xmind.py docs/testcases/<feature>-usecase-map.md --check` and fix the outline until it prints `Nesting OK`. The check catches `continue` leaves, gates listed flat under one parent, and Journeys deeper than 10 levels. It cannot catch a Journey piece that is one gate over a flat list of outcomes, so keep reviewing that by eye. Then run the same command with `--gaps` instead of `--check`. It prints a `## Coverage Gaps` branch drafted from the trees: `@TBD` forks, `@observed` forks and gates with no failure sibling. Replace the outline's Coverage Gaps branch with it, then add the skipped gates from Open Questions / Notes by hand.
@@ -22,6 +22,16 @@ Turn feature requirements into a QA use-case mind map: the agent writes a Markdo
    Use the platform opener when desktop access is available (`open` on macOS, `xdg-open` on Linux); otherwise report the generated path.
 
 Outline = source of truth. Treat `.xmind` as a disposable rendering. Before regenerating, copy any direct `.xmind` edits back into the outline.
+
+## From a scenario file
+
+Use when `scenario` hands over a `<feature>-scenarios.json`. The map is how the user reviews the cases before `automate` writes tests. `scenarios.json` stays the source of truth: the map shows its cases and changes none of them.
+
+1. Place each case in the taxonomy below: input checks under Validation Cases, the rest at their gate under Business Scenarios or a Journey. Take the sample data from `preconditions` and `steps`, and the expected-result leaves from `expected`.
+2. Label the condition node that holds the case's sample with `@<case id>`. Add `@TBD` when `expected` is `TBD`, and `@observed` when `observed` is `true`. List each `inferred` or `tbd` scenario with its `owner` under Open Questions / Notes.
+3. Save the outline beside the JSON file as `<feature>-usecase-map.md`. Before rendering, compare the two files: every case `id` appears exactly once in the outline.
+4. A sample with no case ID is a case the file lacks. List these under Coverage Gaps. When the user wants one kept, or changes a case while reviewing the map, invoke `scenario` to update the JSON file first, then redraw the map.
+5. After rendering, give the user the map, the unlabelled cases and the open items, and ask whether they approve it. On a yes, invoke `automate` with the path of the JSON file. Do not start it before the user approves the map.
 
 ## Taxonomy (four branches, fixed order)
 

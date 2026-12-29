@@ -33,6 +33,7 @@ Over HTTPS instead: `GITHUB_TOKEN=ghp_xxx npx skills add kampanat-rua-nxz-group/
 ```bash
 git clone git@github.com:kampanat-rua-nxz-group/just-got-skills.git ~/just-got-skills
 ln -s ~/just-got-skills/skills/testing/copigot   ~/.claude/skills/copigot
+ln -s ~/just-got-skills/skills/testing/grooming  ~/.claude/skills/grooming
 ln -s ~/just-got-skills/skills/testing/questions ~/.claude/skills/questions
 ln -s ~/just-got-skills/skills/testing/scenario  ~/.claude/skills/scenario
 ln -s ~/just-got-skills/skills/testing/mindmap   ~/.claude/skills/mindmap
@@ -42,6 +43,7 @@ ln -s ~/just-got-skills/skills/testing/impact    ~/.claude/skills/impact
 ln -s ~/just-got-skills/skills/testing/automate  ~/.claude/skills/automate
 ln -s ~/just-got-skills/skills/testing/lean      ~/.claude/skills/lean
 ln -s ~/just-got-skills/skills/testing/triage    ~/.claude/skills/triage
+ln -s ~/just-got-skills/skills/testing/clinic    ~/.claude/skills/clinic
 ln -s ~/just-got-skills/skills/dev/gcm           ~/.claude/skills/gcm
 ln -s ~/just-got-skills/skills/dev/pr            ~/.claude/skills/pr
 ln -s ~/just-got-skills/skills/dev/story         ~/.claude/skills/story
@@ -70,16 +72,18 @@ ln -s ~/just-got-skills/skills/dev/brain         ~/.claude/skills/brain
 
 ### Testing
 
-- **[questions](./skills/testing/questions/SKILL.md)** — Review a design, API spec, sequence diagram, or requirements document and return at least two pinpointed questions for its authors. Each question cites the document, section or field, and exact quote, says why it matters for testing, offers answer options, and is ranked Blocking, Important, or Minor. Read-only. `/questions`.
-- **[scenario](./skills/testing/scenario/SKILL.md)** — Derive traceable QA scenarios from product designs, API specifications, and sequence diagrams; use independent opinions or debate to examine coverage and ambiguity.
+- **[grooming](./skills/testing/grooming/SKILL.md)** — Briefs you on a task and its design before you review them: the goal and scope, before and after, the main flow, what it touches, design decisions, and where the task and design do not match. Each fact cites its section. Read-only and in chat; it stops for your go-ahead, then hands the unclear spots to `questions`. `/grooming`.
+- **[questions](./skills/testing/questions/SKILL.md)** — Review a design, API spec, sequence diagram, or requirements document and return at least two pinpointed questions for its authors. Each question cites the document, section or field, and exact quote, says why it matters for testing, offers answer options, and is ranked Blocking, Important, or Minor. A question the documents already answer is answered with its source, and only the rest go to the author or PO. In local Markdown notes it highlights each quote and adds a `> [!question]` callout, and changes no other text. `/questions`.
+- **[scenario](./skills/testing/scenario/SKILL.md)** — Derive traceable QA scenarios from product designs, API specifications, and sequence diagrams; use independent opinions or debate to examine coverage and ambiguity. Its test-design playbook splits each scenario into test cases (equivalence, boundary, state, decision, role, error) and writes `<feature>-scenarios.json`, which `mindmap` draws for your review before `automate` and `triage` use it.
 - **[copigot](./skills/testing/copigot/SKILL.md)** — Severity-tagged QA review of Playwright + TypeScript automation specs (`MUST FIX`/`SHOULD FIX`/`IGNORE`) with `file:line` citations and fix snippets. `/copigot`.
-- **[mindmap](./skills/testing/mindmap/SKILL.md)** — QA use-case mind map (`.xmind`) from a feature, user story, or API spec: Validation, Business Scenarios (with security and edge cases at their gates), Open Questions, Coverage Gaps. Saves a Markdown outline to the repo's `docs/testcases/` and renders the `.xmind` next to it; needs Python 3. `/mindmap`.
+- **[mindmap](./skills/testing/mindmap/SKILL.md)** — QA use-case mind map (`.xmind`) from a feature, user story, or API spec: Validation, Business Scenarios (with security and edge cases at their gates), Open Questions, Coverage Gaps. Saves a Markdown outline to the repo's `docs/testcases/` and renders the `.xmind` next to it; needs Python 3. From a `scenarios.json` file it labels each case with its ID and waits for your approval before `automate`. `/mindmap`.
 - **[probe](./skills/testing/probe/SKILL.md)** — Fill `TBD`/`TBC` expected results, such as an error status, code, or message, from the service's source code or a real API call on a test environment. Reads the code path first, runs a control call before any probe, cites `file:line` or the environment, and marks each value `@observed` for the design owner to confirm. Needs Python 3. `/probe`.
 - **[defect](./skills/testing/defect/SKILL.md)** — Turn any QA input (screenshot, API response, DevTools output, automation failure) into a developer-ready Jira bug ticket.
 - **[impact](./skills/testing/impact/SKILL.md)** — What a change, PR, or diff can break outside its own lines. Names the one fact the change is safe because of and proves it by running real code, rates confirmed risks with `file:line`, lists what was cleared, and turns risks into regression checks. Read-only toward the project. `/impact`.
-- **[automate](./skills/testing/automate/SKILL.md)** — Write or fix Playwright + TypeScript tests from a playbook: API, E2E, or a flaky test. Copies the steps into the task list, searches before creating a helper or fixture, breaks each new assertion to see it fail, proves stability with `--repeat-each`, and hands the diff to an independent `copigot` review. Never runs git writes. `/automate`.
+- **[automate](./skills/testing/automate/SKILL.md)** — Write or fix Playwright + TypeScript tests from a playbook: API, E2E, or a flaky test. Selects the cases to automate with success cases first, merges cases that send the same request, and asserts every expected claim, including the saved data. Copies the steps into the task list, searches before creating a helper or fixture, breaks each new assertion to see it fail, proves stability with `--repeat-each`, and hands the diff to an independent `copigot` review. Never runs git writes. `/automate`.
 - **[lean](./skills/testing/lean/SKILL.md)** — Cleans comments out of test code and test cases. A fresh reviewer deletes every comment outside a short keep list (license, external-system limits, ticket links, skip reasons, exported contracts) and flags code that needs a comment as `MUST KILL`; the skill checks the review, fixes accepted flags in scope, offers a test, schema or config check for each claimed constraint, and reports only what a real run proved. Adapted from pstack's `no-comments` and Comment Sicko. `/lean`.
 - **[triage](./skills/testing/triage/SKILL.md)** — Sorts a failed Playwright run: classifies each failing or flaky test as a product bug, test defect, flaky test, or environment/data issue, decides against the contract rather than the code, sends low-confidence and money, permission or auth cases to a human, and routes each result to `defect`, `automate`, or the environment owner. Writes `triage.json` and a PR summary. Never edits or re-runs tests, or files tickets. `/triage`.
+- **[clinic](./skills/testing/clinic/SKILL.md)** — Where a feature stands in the QA flow. Reads `scenarios.json`, its mind map, `<feature>-coverage.json`, the specs, the Playwright JSON report and `triage.json`; marks each station done, stale, waiting at a gate, or not started; lists open Gate 1 and Gate 2 items with their owners; names the one station or decision to take next. Read-only: runs no station, never commits or opens a PR. `/clinic`.
 
 ### Dev
 

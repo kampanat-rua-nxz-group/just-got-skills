@@ -1,13 +1,13 @@
 ---
 name: scenario
-description: Use when deriving or reviewing QA scenarios from product designs, API specifications, sequence diagrams, or related requirements documents.
+description: Use when deriving or reviewing QA scenarios from product designs, API specifications, sequence diagrams, or related requirements documents, or when an owner has answered an open question and the answer must be recorded in scenarios.json.
 ---
 
 # scenario — QA scenarios from specs
 
 Turn supplied product and technical documents into evidence-traceable QA scenarios. Use independent analysis to broaden coverage and structured debate to resolve a specific uncertainty. The source documents remain authoritative; model agreement is not proof.
 
-When the scenarios become test cases, for a test-management tool, a mind map or automation, follow [test-design.md](test-design.md). It adds a source-date check, a dedupe against existing cases, and the handoff.
+When the scenarios become test cases, for a test-management tool, a mind map or automation, follow [test-design.md](test-design.md). It adds a source-date check, a dedupe against existing cases, and the handoff. When an owner answers an open question or confirms a value, follow its [Record a confirmed answer](test-design.md#record-a-confirmed-answer) section.
 
 ## Workflow
 
@@ -34,6 +34,8 @@ When the scenarios become test cases, for a test-management tool, a mind map or 
 
 - Cite precise source locations where possible: filename plus heading, endpoint/field, or sequence step. For code-backed claims, include file and line.
 - Label interpretation as inference. If sources conflict, show both references and leave the expected result unresolved until clarified.
+- Ground each expected result in the source that owns it. A business value, such as an amount, fee, limit, rounding, state, or who may act, needs a requirement or the product owner's confirmation; a technical design alone does not settle it. A technical value, such as a status code, schema, call order, or error format, may cite the technical design. A business value with neither stays `TBD`, owned by the product owner. Work that adds no business behavior, such as a refactor, migration, internal API change, or upgrade, must keep existing behavior, so current behavior is its contract, business values included.
+- When both a requirement and a technical design exist, compare them. A mismatch is a conflict: invoke `questions`.
 - Keep separate models’ positions visible when disagreement matters; do not turn a majority vote into a requirement.
 - Use read-only inspection for document analysis. Do not edit source documents, implementation, tests, or external systems as part of scenario discovery.
 - For security, payment, balance, or other high-impact flows, use the documents to expose risks, then require QA/domain-owner review before accepting inferred behavior.

@@ -18,6 +18,8 @@ AUTOMATE_PLAYBOOKS = (
     ROOT / "skills/testing/automate/api.md",
     ROOT / "skills/testing/automate/e2e.md",
 )
+AUTOMATE_CASES = ROOT / "skills/testing/automate/cases.md"
+AUTOMATE_CHECKS = ROOT / "skills/testing/automate/checks.md"
 SCENARIO_FIELDS_READ = ('"id"', '"type"', '"cases"', '"expected"', '"observed"')
 USECASE_MAP = ROOT / "skills/testing/mindmap/SKILL.md"
 
@@ -643,6 +645,28 @@ class AutomateContractTest(unittest.TestCase):
                 )]
                 self.assertEqual(steps, sorted(steps))
 
+    def test_cases_are_selected_with_success_first_and_deduplicated(self):
+        text = AUTOMATE_CASES.read_text(encoding="utf-8")
+        assert_contains_all(text, (
+            "## Select", "## Deduplicate", "## Record",
+            "at least one success case",
+            "resolved request",
+            '`"Bearer "`',
+        ))
+
+    def test_checks_cover_every_expected_claim_and_the_saved_data(self):
+        text = AUTOMATE_CHECKS.read_text(encoding="utf-8")
+        assert_contains_all(text, (
+            "each claim in the case's `expected` and in its scenario",
+            "A status code alone is never enough",
+            "Read the data back",
+            "would still pass",
+        ))
+
+    def test_path_defaults_may_be_added_but_no_secret(self):
+        entrypoint = body(self.SKILL)
+        assert_contains_all(entrypoint, ("`.env.defaults`", "<NAME>_PATH", "Never add a secret"))
+
     def test_flaky_playbook_fixes_the_cause_not_the_timing(self):
         text = self.playbook("flaky.md")
         assert_contains_all(text, (
@@ -770,22 +794,27 @@ class ScenarioHandoffContractTest(unittest.TestCase):
         for field in SCENARIO_FIELDS_READ:
             self.assertIn(field, design)
 
-    def test_automate_reads_the_file_and_tags_each_test(self):
+    def test_automate_reads_the_file_and_keeps_case_ids_out_of_the_specs(self):
         for playbook in AUTOMATE_PLAYBOOKS:
             text = playbook.read_text(encoding="utf-8")
             with self.subTest(playbook=playbook.name):
                 assert_contains_all(text, (
-                    "scenarios.json",
+                    "](cases.md)", "](checks.md)",
                     "one `test()` per case" if playbook.name == "api.md" else "one case in `scenarios.json`",
-                    "not `explicit`",
-                    "`observed: true`",
-                    "{ type: 'case', description: '<case id>' }",
                 ))
+                self.assertNotIn("type: 'case'", text)
+        assert_contains_all(AUTOMATE_CASES.read_text(encoding="utf-8"), (
+            "scenarios.json", "not `explicit`", "`observed: true`",
+            "`<feature>-coverage.json`", "Case IDs stay out of the specs",
+        ))
 
-    def test_triage_matches_tests_by_the_same_annotation(self):
-        triage = body(TRIAGE)
-
-        assert_contains_all(triage, ("scenarios.json", "`case` annotation", "`id`"))
+    def test_later_stations_find_tests_through_the_coverage_file(self):
+        for path in (TRIAGE, CLINIC, TEST_DESIGN):
+            with self.subTest(path=path.name, folder=path.parent.name):
+                text = path.read_text(encoding="utf-8")
+                self.assertIn("-coverage.json", text)
+                self.assertNotIn("`case` annotation", text)
+                self.assertNotIn("type: 'case'", text)
 
 
 class MindmapStationContractTest(unittest.TestCase):
@@ -836,7 +865,7 @@ class ClinicContractTest(unittest.TestCase):
         assert_contains_all(entrypoint, (
             "scenarios.json",
             "`observed: true`",
-            "type: 'case'",
+            "`<feature>-coverage.json`",
             "triage.json",
             "`human_gate: true`",
         ))

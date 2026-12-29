@@ -67,7 +67,7 @@ Use when the user brings an owner's answer or a changed document. Change only th
 2. Add the answer to the file's `sources`: kind `confirmation`, a name that says who confirmed it and where, and the date. For a changed requirement or design, update that document's `updated` date instead. Cite the source in the scenario's `sources`.
 3. Set the case's `expected` to the confirmed value and `observed` to `false`. When the owner rejects an observed value, write the value they gave, or `TBD` when they gave none.
 4. Set the scenario's `type` to `explicit` when its rule is now stated by a source its `basis` allows. A case the answer does not cover keeps its `TBD` or `observed: true`.
-5. Search the specs for each changed case `id`. When a test exists and its expected value changed, name it and offer `automate`.
+5. Look up each changed case `id` in the `<feature>-coverage.json` beside the file, which `automate` writes. When a test exists and its expected value changed, name it and offer `automate`.
 6. When the feature has a mind map, invoke `mindmap` to redraw the changed cases.
 
 **Reply:** each changed case with its old and new `expected`, the source added, and the items still open. Recording an answer does not pass Gate 1; the user does.

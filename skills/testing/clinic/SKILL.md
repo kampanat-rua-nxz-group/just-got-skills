@@ -15,7 +15,7 @@ Read the handoff files of one feature, say which station is done, stale, waiting
 | Spec review — the `questions` skill | specs | questions in chat, and as callouts in local Markdown specs |
 | Test design — the `scenario` skill | specs | `<feature>-scenarios.json` |
 | Mind map — the `mindmap` skill | `scenarios.json` | `<feature>-usecase-map.md` and `.xmind` beside `scenarios.json` |
-| Automation — the `automate` skill | `scenarios.json` | specs with a `case` annotation |
+| Automation — the `automate` skill | `scenarios.json` | specs, and `<feature>-coverage.json` beside `scenarios.json` |
 | Test run — the user | specs | Playwright JSON report |
 | Triage — the `triage` skill | report, diff, `scenarios.json` | `triage.json` beside `scenarios.json` |
 | Defect — the `defect` skill | `triage.json` | tickets in chat |
@@ -26,7 +26,7 @@ Read the handoff files of one feature, say which station is done, stale, waiting
 2. **Read each station's state.** Spec review and Defect answer in chat and leave no file. Mark each `unknown` unless this conversation shows it was done, and never guess from the other files.
    - **Test design:** count scenarios by `type`, cases in all, and cases whose `expected` is `TBD` or `observed: true`. A source whose file or ticket changed after its `updated` date makes the file **stale**.
    - **Mind map:** read the `<feature>-usecase-map.md` beside `scenarios.json`. It is **stale** when it is older than `scenarios.json` or a case `id` has no `@<case id>` label in it. Count the cases it shows and the ones it lacks.
-   - **Automation:** search the spec folder for each case `id` in a `case` annotation, such as `rg -n "type: 'case'" <spec folder>`. List the ready cases with no test: a case is ready when its scenario is `explicit` and its `expected` is neither `TBD` nor `observed: true`.
+   - **Automation:** read the `<feature>-coverage.json` beside `scenarios.json`, and check that each `test` it names exists in the specs. Count its cases by `status`, and list each `not-automated` case with its `reason`. List the ready cases with no entry or whose test is gone: a case is ready when its scenario is `explicit` and its `expected` is neither `TBD` nor `observed: true`.
    - **Test run:** find the newest Playwright JSON report (the `json` reporter's `outputFile` in the Playwright config, or `test-results/results.json`). Count passed, failed, flaky. The report is **stale** when any spec or product-code file changed after it, committed or not. Compare file modification times, such as `find <spec folder> <product code> -type f -newer <report> -not -path '*/node_modules/*'`, not commit dates: a commit made after the run changes no content. A deleted file in `git status --porcelain` also makes it stale. When the product code is not in reach, say so under Not checked.
    - **Triage:** read the `triage.json` beside `scenarios.json`. One older than the report is **stale**. Count results by `category`, and those with `human_gate: true`.
    - **Defect:** `not needed` when a current `triage.json` has no `product_bug` result.

@@ -12,7 +12,7 @@ Read one test run and decide, for each failing or flaky test, why it failed and 
 
 1. **The run.** Prefer the Playwright JSON report (`--reporter=json`), with the trace, screenshot, and video paths it lists. A JUnit XML or HTML report works; say which fields were missing.
 2. **The change.** The diff that triggered the run: the PR, or the merge base with the base branch through `HEAD`.
-3. **The contract.** What the behavior should be. First the `scenarios.json` file that the `scenario` skill writes: match each test by its `case` annotation in the report to the case with that `id`, and through it to its scenario's sources. Otherwise the API spec entry for each endpoint, or the story's acceptance criteria. When none is reachable, every verdict that depends on it is `TBD`.
+3. **The contract.** What the behavior should be. First the `scenarios.json` file that the `scenario` skill writes: find the test's file and title in the `<feature>-coverage.json` beside it, which `automate` writes, to get the case `id`, and through it the scenario's sources. One test can carry several case IDs when duplicates were merged. With no entry, match by the title and label the match `inferred`. Otherwise the API spec entry for each endpoint, or the story's acceptance criteria. When none is reachable, every verdict that depends on it is `TBD`.
 
 Ask the user only for an input you cannot find.
 

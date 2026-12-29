@@ -124,6 +124,32 @@ class ScopeCheckTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("no-such-ref", result.stderr)
 
+    def test_modified_binary_file_does_not_stop_the_check(self):
+        image = self.repo / "docs/a.png"
+        image.parent.mkdir()
+        image.write_bytes(b"\x89PNG\x00\xff\xfe")
+        env = {**os.environ, "GIT_INDEX_FILE": str(self.repo / ".git" / "fixture-index")}
+        git(self.repo, "update-index", "--add", "docs/a.png", env=env)
+        base = git(self.repo, "write-tree", env=env)
+        image.write_bytes(b"\x89PNG\x00\xff\xfd" + b"\n" * 1200)
+        self.write("docs/note.md", "1" * 16 + "\n")
+
+        result = run(self.repo, "--base", base, "--allow", "docs", "--secrets")
+
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("secret/PII?: docs/note.md:1 (long digit run)", result.stdout)
+        self.assertNotIn("a.png", result.stdout)
+
+    def test_os_junk_file_is_reported_inside_an_allowed_folder(self):
+        self.write("docs/.DS_Store", "x")
+        self.write("docs/Thumbs.db", "x")
+
+        result = run(self.repo, "--base", self.base, "--allow", "docs")
+
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("junk file: docs/.DS_Store", result.stdout)
+        self.assertIn("junk file: docs/Thumbs.db", result.stdout)
+
 
 class GcmScopeStepTest(unittest.TestCase):
     def test_gcm_runs_the_scope_check_before_grouping(self):

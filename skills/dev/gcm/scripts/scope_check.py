@@ -6,8 +6,11 @@ skipped) with a base commit or tree, then prints one line per finding:
 
   watch list: <path>             dependency manifest, lockfile, runner config, env file, snapshot
   outside scope: <path>          changed file outside every --allow path
+  junk file: <path>              .DS_Store or Thumbs.db, reported inside an allowed path too
   crossed <N> lines: <path> (<before> -> <after>)
   secret/PII?: <path>:<line> (<kind>)    with --secrets; added lines only, value never printed
+
+Binary files (a NUL byte in the old or new version) skip the line and secret checks.
 
 Exit 0 when clean, 1 when there are findings, 2 when git fails.
 """
@@ -27,6 +30,7 @@ WATCH_NAMES = (
     "playwright.config.*", ".env", ".env.*", "*.snap",
 )
 WATCH_DIR_SUFFIX = "-snapshots"
+JUNK_NAMES = {".DS_Store", "Thumbs.db"}
 SECRET_PATTERNS = (
     ("private key block", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("cloud access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
@@ -47,6 +51,13 @@ def git(*args: str, data: str | None = None) -> str:
     )
     if result.returncode != 0:
         raise GitError(result.stderr.strip() or f"git {' '.join(args)} failed")
+    return result.stdout
+
+
+def blob(sha: str) -> bytes:
+    result = subprocess.run(["git", "cat-file", "blob", sha], capture_output=True, check=False)
+    if result.returncode != 0:
+        raise GitError(result.stderr.decode(errors="replace").strip() or f"git cat-file {sha} failed")
     return result.stdout
 
 
@@ -126,14 +137,20 @@ def findings(base_ref: str, allowed: list[str], limit: int, secrets: bool = Fals
     report: list[str] = []
     for path, deleted in changed:
         suffix = " (deleted)" if deleted else ""
-        if on_watch_list(path):
+        if not deleted and Path(path).name in JUNK_NAMES:
+            report.append(f"junk file: {path}")
+        elif on_watch_list(path):
             report.append(f"watch list: {path}{suffix}")
         elif allowed and not in_allowed(path, allowed):
             report.append(f"outside scope: {path}{suffix}")
         if deleted:
             continue
-        before_text = git("cat-file", "blob", base[path]) if path in base else ""
-        after_text = Path(path).read_text(encoding="utf-8", errors="replace")
+        old = blob(base[path]) if path in base else b""
+        new = Path(path).read_bytes()
+        if b"\0" in old or b"\0" in new:
+            continue
+        before_text = old.decode("utf-8", errors="replace")
+        after_text = new.decode("utf-8", errors="replace")
         before, after = line_count(before_text), line_count(after_text)
         if before <= limit < after:
             report.append(f"crossed {limit} lines: {path} ({before} -> {after})")

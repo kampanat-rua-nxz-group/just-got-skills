@@ -12,8 +12,8 @@ Out of scope: amend, rebase, hook fixes. Wording and staging plans only.
 
 ## Workflow
 
-1. **Read the diff** (read-only): `git status --short`, `git diff --staged`, `git diff`. Note which files are already staged — respect existing staging, don't silently override it.
-2. **Scope check**: when Python 3 is available, run `python3 <skill-dir>/scripts/scope_check.py --allow <path>`, one `--allow` per folder the task covers. Without `--allow` it checks only the watch list (manifests, lockfiles, runner config, env files, snapshots); add `--base <ref>` to check a whole branch. Each `watch list:`, `outside scope:` or `crossed 1000 lines:` line needs a reason from the task, or the file leaves the commit plan. List these lines above the commands. Exit 2 means git could not read the base; say so.
+1. **Read the diff** (read-only): `git status --short -uall` (lists each file inside an untracked folder), `git diff --staged`, `git diff`. Note which files are already staged — respect existing staging, don't silently override it.
+2. **Scope check**: when Python 3 is available, run `python3 <skill-dir>/scripts/scope_check.py --allow <path>`, one `--allow` per folder the task covers. Without `--allow` it checks only the watch list (manifests, lockfiles, runner config, env files, snapshots); add `--base <ref>` to check a whole branch. Each `watch list:`, `outside scope:` or `crossed 1000 lines:` line needs a reason from the task, or the file leaves the commit plan. A `junk file:` line always leaves the plan; suggest a `.gitignore` entry. List these lines above the commands. Exit 2 means git could not read the base; say so.
 3. **Single concern or many?** Group changed files by meaning. Type must be one of the commitlint `config-conventional` set: `build` `chore` `ci` `docs` `feat` `fix` `perf` `refactor` `revert` `style` `test`. One concern → one commit; multiple → split plan.
 4. **Mixed-hunk files**: one file mixing concerns can't be split with `git add <file>` and requires `git add -p`. Interactive commands cannot be pasted into a batch and must never be run by this skill. When any file contains mixed concerns, read [REFERENCE.md](REFERENCE.md#interactive-staging) before producing output; it defines the required hunk-by-hunk walkthrough and accounting rule.
 5. **Secret/PII check (heuristic)**: add `--secrets` to the step 2 command. It prints `secret/PII?: <path>:<line> (<kind>)` for added lines with long digit runs (card/national IDs), key, token, secret or password assignments, private key blocks and platform tokens, and never prints the value. Without Python, scan the diff for the same patterns by hand. On a hit, warn `Diff may contain a secret/PII — review before committing` and never echo the literal value.
@@ -48,13 +48,15 @@ Numbered, **sequential** — run in order. Emit as a plain code block so it copy
 
 ```
 # 1.
-git add auth/*.ts
+git add auth/login.ts auth/session.ts
 git commit -m "feat(auth): ..." -m "..."
 
 # 2.
-git add tests/*.spec.ts
+git add tests/login.spec.ts
 git commit -m "test: ..." -m "..."
 ```
+
+Write every untracked file by its own path. `git add <folder>` stages everything in it, such as `.DS_Store`.
 
 If a file is already staged that doesn't belong to step 1, say so — the user resets it first.
 

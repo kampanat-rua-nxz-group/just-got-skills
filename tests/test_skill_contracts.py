@@ -751,6 +751,33 @@ class QuestionsContractTest(unittest.TestCase):
         positions = [entrypoint.index(rank) for rank in ranks]
         self.assertEqual(positions, sorted(positions))
 
+    def test_requires_a_grooming_brief_before_the_review(self):
+        entrypoint = body(self.SKILL)
+        assert_contains_all(entrypoint, (
+            "**Check for the grooming brief.**",
+            "invoke `grooming`",
+            "**Unclear spots**",
+        ))
+        self.assertLess(
+            entrypoint.index("**Check for the grooming brief.**"),
+            entrypoint.index("**Read every supplied document in full**"),
+        )
+
+    def test_every_highlight_links_to_its_question(self):
+        assert_contains_all(body(self.SKILL), (
+            "==1 to 500 characters== [[#^<topic>-q3\\|Q3]]",
+            "**Link every highlight to its question.**",
+            "every highlight has a link",
+        ))
+
+    def test_notes_are_always_updated(self):
+        entrypoint = body(self.SKILL)
+        assert_contains_all(entrypoint, (
+            "**Update the notes on every run.**",
+            "**On a later run, update the marks already there.**",
+        ))
+        self.assertNotIn("when the user asks for chat only", entrypoint)
+
 
 class RepositoryContractTest(unittest.TestCase):
     README = ROOT / "README.md"

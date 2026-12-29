@@ -59,7 +59,16 @@ In either branch, include the repo's QA rules (e.g. a `.qa-rules/` file or `CLAU
 
 ### Step 3 — Relay the report
 
-Before relaying, grep the decision record for the files named in each MUST FIX finding. Relay the report verbatim to the user. After it, list each hit as the finding and the note's path, since the finding may undo a recorded decision. Do not summarize, paraphrase, or trim findings — the user needs the full severity-tagged output to triage.
+Before relaying, grep the decision record for the files named in each MUST FIX finding. Save the reviewer's report verbatim to a Markdown file in the session's temp folder, outside the repo. Then reply with a short version, in this order:
+
+1. The verdict in one sentence, with the count per severity.
+2. Each MUST FIX, then each SHOULD FIX, once: the problem, what it causes and the fix, in plain words, ending with one `file:line`. Start with the problem, not the path. Follow the order of the report's Act on list, and do not print that list as well.
+3. Each IGNORE finding in one line.
+4. The number of dismissed candidates.
+5. Each decision-record hit: the finding and the note's path, since the finding may undo a recorded decision.
+6. A link to the full report, which holds the code snippets and the dismissed list.
+
+Include every finding, and keep its severity as the reviewer set it.
 
 If the report is empty ("no findings"), confirm the full checklist ran and say so explicitly rather than just "looks good."
 
